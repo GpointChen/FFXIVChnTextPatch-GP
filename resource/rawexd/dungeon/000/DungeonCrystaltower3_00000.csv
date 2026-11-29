@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONCRYSTALTOWER3_00000_CLOUDOFDARKNESS_000_000,看來並非迷途至此 而是特地前來送死呢……<hex:02100103>區區螢火之光……
-1,TEXT_DUNGEONCRYSTALTOWER3_00000_CLOUDOFDARKNESS_000_010,我是暗黑之雲……<hex:02100103>籠罩、吞噬、蹂躪一切……
-2,TEXT_DUNGEONCRYSTALTOWER3_00000_CLOUDOFDARKNESS_000_020,履行契約，將你們的光之世界也回歸於無！
+"0","","看來並非迷途至此 而是特地前來送死呢……<hex:02100103>區區螢火之光……"
+"1","","我是暗黑之雲……<hex:02100103>籠罩、吞噬、蹂躪一切……"
+"2","","履行契約，將你們的光之世界也回歸於無！"

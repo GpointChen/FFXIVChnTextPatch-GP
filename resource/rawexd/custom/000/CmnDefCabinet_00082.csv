@@ -2,7 +2,7 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFCABINET_00082_YESNO_Q,要做什麼？
-1,TEXT_CMNDEFCABINET_00082_YESNO_A1,放入道具
-2,TEXT_CMNDEFCABINET_00082_YESNO_A2,取出道具
-3,TEXT_CMNDEFCABINET_00082_YESNO_A3,取消
+"0","","要做什麼？"
+"1","","放入道具"
+"2","","取出道具"
+"3","","取消"

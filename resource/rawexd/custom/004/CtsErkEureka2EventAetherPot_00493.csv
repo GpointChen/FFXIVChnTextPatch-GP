@@ -2,7 +2,7 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA2EVENTAETHERPOT_00493_SYSTEM_000_000,這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EA9D30103>的裝置。<hex:02100103>雖然好像沒有壞掉，但是不清楚使用方法……<hex:02100103>等弄清楚用處以後再來看看吧。
-1,TEXT_CTSERKEUREKA2EVENTAETHERPOT_00493_SYSTEM_000_010,這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EA9D30103>的裝置。<hex:02100103>這就是蓋羅爾特所說的特殊裝置吧。<hex:02100103>利用這個裝置就應該可以使混合乙太結晶化。
-2,TEXT_CTSERKEUREKA2EVENTAETHERPOT_00493_YESNO_CONTENT,要將優雷卡乙太壺中積攢的混合乙太進行結晶化嗎？
-3,TEXT_CTSERKEUREKA2EVENTAETHERPOT_00493_TALK_ACTOR,
+"0","","這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EA9D30103>的裝置。<hex:02100103>雖然好像沒有壞掉，但是不清楚使用方法……<hex:02100103>等弄清楚用處以後再來看看吧。"
+"1","","這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EA9D30103>的裝置。<hex:02100103>這就是蓋羅爾特所說的特殊裝置吧。<hex:02100103>利用這個裝置就應該可以使混合乙太結晶化。"
+"2","","要將優雷卡乙太壺中積攢的混合乙太進行結晶化嗎？"
+"3","",""

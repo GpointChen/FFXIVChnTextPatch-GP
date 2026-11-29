@@ -2,7 +2,7 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA4BADETHER_00549_SYSTEM_000_000,在<hex:02280CFF05>EObj<hex:F61EAA560103>設定了地脈控制器。<hex:02100103>返回中央魔力橋腳，和可露兒匯合。
-1,TEXT_CTSERKEUREKA4BADETHER_00549_SYSTEM_000_010,在<hex:02280CFF05>EObj<hex:F61EAA570103>設定了地脈控制器。<hex:02100103>返回西部魔力橋腳，和可露兒匯合。
-2,TEXT_CTSERKEUREKA4BADETHER_00549_SYSTEM_000_020,在<hex:02280CFF05>EObj<hex:F61EAA580103>設定了地脈控制器。<hex:02100103>返回東部魔力橋腳，和可露兒匯合。
-3,TEXT_CTSERKEUREKA4BADETHER_00549_TALK_ACTOR,
+"0","","在<hex:02280CFF05>EObj<hex:F61EAA560103>設定了地脈控制器。<hex:02100103>返回中央魔力橋腳，和可露兒匯合。"
+"1","","在<hex:02280CFF05>EObj<hex:F61EAA570103>設定了地脈控制器。<hex:02100103>返回西部魔力橋腳，和可露兒匯合。"
+"2","","在<hex:02280CFF05>EObj<hex:F61EAA580103>設定了地脈控制器。<hex:02100103>返回東部魔力橋腳，和可露兒匯合。"
+"3","",""

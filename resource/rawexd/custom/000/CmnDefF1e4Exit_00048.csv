@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFF1E4EXIT_00048_YESNO_Q,要離開神勇隊司令室嗎？
-1,TEXT_CMNDEFF1E4EXIT_00048_YESNO_Y,是
-2,TEXT_CMNDEFF1E4EXIT_00048_YESNO_N,否
+"0","","要離開神勇隊司令室嗎？"
+"1","","是"
+"2","","否"

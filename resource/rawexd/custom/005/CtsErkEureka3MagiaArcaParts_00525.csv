@@ -2,5 +2,5 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA3MAGIAARCAPARTS_00525_SYSTEM_000_000,從德雷克提到的裝置的金屬殘骸中<hex:02100103>回收了看起來還能使用的零件。<hex:02100103>趕快交給德雷克吧。
-1,TEXT_CTSERKEUREKA3MAGIAARCAPARTS_00525_TALK_ACTOR,
+"0","","從德雷克提到的裝置的金屬殘骸中<hex:02100103>回收了看起來還能使用的零件。<hex:02100103>趕快交給德雷克吧。"
+"1","",""

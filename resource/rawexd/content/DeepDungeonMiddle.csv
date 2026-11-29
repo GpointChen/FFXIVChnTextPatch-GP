@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DEEPDUNGEONMIDDLE_TEST_Q,（★未使用／削除予定★）
-1,TEXT_DEEPDUNGEONMIDDLE_TEST_YES,（★未使用／削除予定★）
-2,TEXT_DEEPDUNGEONMIDDLE_TEST_NO,（★未使用／削除予定★）
-3,TEXT_DEEPDUNGEONMIDDLE_TOP_MENU_NEXT,（★未使用／削除予定★）
-4,TEXT_DEEPDUNGEONMIDDLE_TOP_MENU_CANCEL,（★未使用／削除予定★）
+"0","","（★未使用／削除予定★）"
+"1","","（★未使用／削除予定★）"
+"2","","（★未使用／削除予定★）"
+"3","","（★未使用／削除予定★）"
+"4","","（★未使用／削除予定★）"

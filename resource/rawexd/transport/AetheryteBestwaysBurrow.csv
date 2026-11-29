@@ -2,7 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_AETHERYTEBESTWAYSBURROW_SYSTEM_WKT,需返回原始伺服器才能前往宇宙探索計劃的探索場景。
-1,TEXT_AETHERYTEBESTWAYSBURROW_SYSTEM_C1W1,<hex:0212024603> 前往憧憬灣
-2,TEXT_AETHERYTEBESTWAYSBURROW_SYSTEM_C1W2,<hex:0212024603> 前往法恩娜行星
-3,TEXT_AETHERYTEBESTWAYSBURROW_SYSTEM_C1W3,<hex:0212024603> 惑星オイジュスに行く
+"0","","需返回原始伺服器才能前往宇宙探索計劃的探索場景。"
+"1","","<hex:0212024603> 前往憧憬灣"
+"2","","<hex:0212024603> 前往法恩娜行星"
+"3","","<hex:0212024603> 前往俄匊斯行星"
+"4","","<hex:0212024603> 前往奧克塞西亞行星"

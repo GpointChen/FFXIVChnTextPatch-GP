@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA3AETHERPOT_00538_SYSTEM_000_000,這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EAA2E0103>的裝置。<hex:02100103>不知是否跟恆冰地帶的水晶爐相同。<hex:02100103>等弄清楚其用處之後，再來看看吧。
-1,TEXT_CTSERKEUREKA3AETHERPOT_00538_SYSTEM_000_010,這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EAA2E0103>的裝置。<hex:02100103>利用這個裝置就應該可以使混合乙太結晶化。
-2,TEXT_CTSERKEUREKA3AETHERPOT_00538_SYSTEM_000_020,無法結晶化，混合乙太不足……
-3,TEXT_CTSERKEUREKA3AETHERPOT_00538_YESNO_CONTENT,要將優雷卡乙太壺中積攢的混合乙太進行結晶化嗎？
-4,TEXT_CTSERKEUREKA3AETHERPOT_00538_TALK_ACTOR,
+"0","","這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EAA2E0103>的裝置。<hex:02100103>不知是否跟恆冰地帶的水晶爐相同。<hex:02100103>等弄清楚其用處之後，再來看看吧。"
+"1","","這裡有一個寫著<hex:02280CFF05>EObj<hex:F61EAA2E0103>的裝置。<hex:02100103>利用這個裝置就應該可以使混合乙太結晶化。"
+"2","","無法結晶化，混合乙太不足……"
+"3","","要將優雷卡乙太壺中積攢的混合乙太進行結晶化嗎？"
+"4","",""

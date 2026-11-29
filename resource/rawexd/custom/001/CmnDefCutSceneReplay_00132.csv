@@ -2,9 +2,9 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFCUTSCENEREPLAY_00132_TALK_ACTOR,
-1,TEXT_CMNDEFCUTSCENEREPLAY_00132_SYSTEM_001_000,沒有查看旅行筆錄的許可權。
-2,TEXT_CMNDEFCUTSCENEREPLAY_00132_VIRTUAL_EUREKA_Q1_000_000,要播放哪段過場動畫？
-3,TEXT_CMNDEFCUTSCENEREPLAY_00132_VIRTUAL_EUREKA_A1_000_001,任務「未知的島嶼，其名為優雷卡」的過場動畫
-4,TEXT_CMNDEFCUTSCENEREPLAY_00132_VIRTUAL_EUREKA_A1_000_002,「禁地優雷卡 常風之地」的過場動畫1
-5,TEXT_CMNDEFCUTSCENEREPLAY_00132_VIRTUAL_EUREKA_A1_000_003,「禁地優雷卡 常風之地」的過場動畫2
+"0","",""
+"1","","沒有查看旅行筆錄的許可權。"
+"2","","要播放哪段過場動畫？"
+"3","","任務「未知的島嶼，其名為優雷卡」的過場動畫"
+"4","","「禁地優雷卡 常風之地」的過場動畫1"
+"5","","「禁地優雷卡 常風之地」的過場動畫2"

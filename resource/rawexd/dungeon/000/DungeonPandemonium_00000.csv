@@ -2,7 +2,7 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONPANDEMONIUM_00000_ERICHTHONIOS_000_000,呃、啊——<hex:02100103>我要保護……拯救大家！我……我……
-1,TEXT_DUNGEONPANDEMONIUM_00000_THEMIS_000_001,他是萬魔殿的獄卒吧 但似乎失去理智了啊……<hex:02100103>就拜託你讓他冷靜下來了
-2,TEXT_DUNGEONPANDEMONIUM_00000_HESPEROS_000_002,
-3,TEXT_DUNGEONPANDEMONIUM_00000_ERICHTHONIOS_000_005,那、那難道是……獄卒長？！<hex:02100103>為什麼 為什麼是你？！
+"0","","呃、啊——<hex:02100103>我要保護……拯救大家！我……我……"
+"1","","他是萬魔殿的獄卒吧 但似乎失去理智了啊……<hex:02100103>就拜託你讓他冷靜下來了"
+"2","",""
+"3","","那、那難道是……獄卒長？！<hex:02100103>為什麼 為什麼是你？！"

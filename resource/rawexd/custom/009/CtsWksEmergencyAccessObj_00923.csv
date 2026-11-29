@@ -2,7 +2,7 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSWKSEMERGENCYACCESSOBJ_00923_TALK_ACTOR_000_000,這裡是發生緊急情況時使用的物資存放點。
-1,TEXT_CTSWKSEMERGENCYACCESSOBJ_00923_TALK_ACTOR_000_010,這裡是其他任務使用的物資存放點。
-2,TEXT_CTSWKSEMERGENCYACCESSOBJ_00923_TALK_ACTOR_000_020,這裡是任務指定的物資提交處。<hex:02100103>去準備必要的物資吧！
-3,TEXT_CTSWKSEMERGENCYACCESSOBJ_00923_TALK_ACTOR_000_030,任務已完成，進行彙報吧。
+"0","","這裡是發生緊急情況時使用的物資存放點。"
+"1","","這裡是其他任務使用的物資存放點。"
+"2","","這裡是任務指定的物資提交處。<hex:02100103>去準備必要的物資吧！"
+"3","","任務已完成，進行彙報吧。"

@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONFESYOJINBO_00000_YOJINBO_000_000,與你的這一戰 在下期盼已久了！
-1,TEXT_DUNGEONFESYOJINBO_00000_YOJINBO_100_000,破衣助廣一事 讓我們做個了結吧<hex:02100103>……不如說 這是我們之間宿命的對決！
-2,TEXT_DUNGEONFESYOJINBO_00000_YOJINBO_000_001,來吧 一決勝負！
-3,TEXT_DUNGEONFESYOJINBO_00000_GILGAMESH_000_010,我……我認輸！
-4,TEXT_DUNGEONFESYOJINBO_00000_GILGAMESH_000_011,認輸認輸 求饒我一命……
+"0","","與你的這一戰 在下期盼已久了！"
+"1","","破衣助廣一事 讓我們做個了結吧<hex:02100103>……不如說 這是我們之間宿命的對決！"
+"2","","來吧 一決勝負！"
+"3","","我……我認輸！"
+"4","","認輸認輸 求饒我一命……"

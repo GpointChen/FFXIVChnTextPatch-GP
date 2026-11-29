@@ -2,9 +2,9 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_VOICEMAN_05301_000010_ALPHINAUD,哇啊！
-1,TEXT_VOICEMAN_05301_000020_ALISAIE,什麼情況？
-2,TEXT_VOICEMAN_05301_000030_RYNE,啊！
-3,TEXT_VOICEMAN_05301_000040_THANCRED,我們要迫降了！
-4,TEXT_VOICEMAN_05301_000050_ELIDIBUS,為了完成拯救世界的使命 我要打敗你！
-5,TEXT_VOICEMAN_05301_000060_ELIDIBUS,我不能放棄……我們的約定……
+"0","","哇啊！"
+"1","","什麼情況？"
+"2","","啊！"
+"3","","我們要迫降了！"
+"4","","為了完成拯救世界的使命 我要打敗你！"
+"5","","我不能放棄……我們的約定……"

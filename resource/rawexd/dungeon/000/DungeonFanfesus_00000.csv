@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONFANFESUS_00000_HILDIBRAND_000_000,"Why, if it isn‘t a gathering of my most stalwart adventuring assistants! Or are you perchance participants in a grand convention being held in my honor?"
-1,TEXT_DUNGEONFANFESUS_00000_HILDIBRAND_000_001,But never mind that! I have urgent need of your assistance with a case which took place in this golden garden of earthly delights!
-2,TEXT_DUNGEONFANFESUS_00000_HILDIBRAND_000_002,"Quickly now, we must depart for Idyllshire! No time to explain why! Nor is there time to explain why I haven‘t time to explain! Go, go!"
+"0","","Why, if it isn‘t a gathering of my most stalwart adventuring assistants! Or are you perchance participants in a grand convention being held in my honor?"
+"1","",""
+"2","","Quickly now, we must depart for Idyllshire! No time to explain why! Nor is there time to explain why I haven‘t time to explain! Go, go!"

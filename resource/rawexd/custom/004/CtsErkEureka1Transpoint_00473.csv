@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA1TRANSPOINT_00473_MENUTITLE,要傳送到哪裡？
-1,TEXT_CTSERKEUREKA1TRANSPOINT_00473_DESTINATION,<hex:022827FF0A>PlaceName<hex:FF19><hex:022815FF10>EurekaAethernet<hex:E8020103><hex:0103>
-2,TEXT_CTSERKEUREKA1TRANSPOINT_00473_MENUCANCEL,取消
-3,TEXT_CTSERKEUREKA1TRANSPOINT_00473_OPEN_000_000,和島內乙太之光進行了共鳴。開放了島內傳送網！
-4,TEXT_CTSERKEUREKA1TRANSPOINT_00473_OPEN_000_001,使用島內傳送網，可以在禁地優雷卡內同一區域的<hex:02100103>島內乙太之光間進行自由傳送。<hex:02100103>找到島內乙太之光時，請積極進行共鳴。
+"0","","要傳送到哪裡？"
+"1","","<hex:022827FF0A>PlaceName<hex:FF19><hex:022815FF10>EurekaAethernet<hex:E8020103><hex:0103>"
+"2","","取消"
+"3","","和島內乙太之光進行了共鳴。開放了島內傳送網！"
+"4","","使用島內傳送網，可以在禁地優雷卡內同一區域的<hex:02100103>島內乙太之光間進行自由傳送。<hex:02100103>找到島內乙太之光時，請積極進行共鳴。"

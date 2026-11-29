@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFINNDOOR_00021_Q1_000_1,要退出嗎？
-1,TEXT_CMNDEFINNDOOR_00021_A1_000_1,是
-2,TEXT_CMNDEFINNDOOR_00021_A1_000_2,否
+"0","","要退出嗎？"
+"1","","是"
+"2","","否"

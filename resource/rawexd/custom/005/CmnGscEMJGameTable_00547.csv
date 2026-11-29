@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNGSCEMJGAMETABLE_00547_Q1_000_001,這桌是最適合新手練習的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F2303A0103>、<hex:02280CFF06>Addon<hex:F2303B0103>、<hex:02280CFF06>Addon<hex:F2303C0103><hex:02100103>進行對戰嗎？
-1,TEXT_CMNGSCEMJGAMETABLE_00547_Q1_000_002,這桌是適合中級玩家對戰的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F2303D0103>、<hex:02280CFF06>Addon<hex:F2303E0103>、<hex:02280CFF06>Addon<hex:F2303F0103><hex:02100103>進行對戰嗎？
-2,TEXT_CMNGSCEMJGAMETABLE_00547_Q1_000_003,這桌是適合上級玩家施展拳腳的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F230400103>、<hex:02280CFF06>Addon<hex:F230410103>、<hex:02280CFF06>Addon<hex:F230420103><hex:02100103>進行對戰嗎？
+"0","","這桌是最適合新手練習的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F2303A0103>、<hex:02280CFF06>Addon<hex:F2303B0103>、<hex:02280CFF06>Addon<hex:F2303C0103><hex:02100103>進行對戰嗎？"
+"1","","這桌是適合中級玩家對戰的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F2303D0103>、<hex:02280CFF06>Addon<hex:F2303E0103>、<hex:02280CFF06>Addon<hex:F2303F0103><hex:02100103>進行對戰嗎？"
+"2","","這桌是適合上級玩家施展拳腳的多瑪方城桌。<hex:02100103>要與<hex:02280CFF06>Addon<hex:F230400103>、<hex:02280CFF06>Addon<hex:F230410103>、<hex:02280CFF06>Addon<hex:F230420103><hex:02100103>進行對戰嗎？"

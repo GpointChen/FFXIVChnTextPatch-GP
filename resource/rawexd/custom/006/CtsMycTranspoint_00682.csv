@@ -2,9 +2,9 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSMYCTRANSPOINT_00682_MENUTITLE,要傳送到哪裡？
-1,TEXT_CTSMYCTRANSPOINT_00682_DESTINATION,<hex:02280FFF0A>PlaceName<hex:E8020103>
-2,TEXT_CTSMYCTRANSPOINT_00682_MENUCANCEL,取消
-3,TEXT_CTSMYCTRANSPOINT_00682_OPEN_000_000,和臨時乙太之光進行了共鳴。開放了戰線傳送網！
-4,TEXT_CTSMYCTRANSPOINT_00682_OPEN_000_001,使用戰線傳送網，<hex:02100103>可以在同一區域的臨時乙太之光間進行自由傳送。<hex:02100103>找到臨時乙太之光時，請積極進行共鳴。
-5,TEXT_CTSMYCTRANSPOINT_00682_PROG_TEST_1,
+"0","","要傳送到哪裡？"
+"1","","<hex:02280FFF0A>PlaceName<hex:E8020103>"
+"2","","取消"
+"3","","和臨時乙太之光進行了共鳴。開放了戰線傳送網！"
+"4","","使用戰線傳送網，<hex:02100103>可以在同一區域的臨時乙太之光間進行自由傳送。<hex:02100103>找到臨時乙太之光時，請積極進行共鳴。"
+"5","",""

@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFF1E4ENTRANCE_00047_TALK_000,前面是神勇隊司令室。
-1,TEXT_CMNDEFF1E4ENTRANCE_00047_TALK_001,前面是禁止無關人士進入的。
-2,TEXT_CMNDEFF1E4ENTRANCE_00047_YESNO_Q,要進入神勇隊司令室嗎？
-3,TEXT_CMNDEFF1E4ENTRANCE_00047_YESNO_Y,是
-4,TEXT_CMNDEFF1E4ENTRANCE_00047_YESNO_N,否
+"0","","前面是神勇隊司令室。"
+"1","","前面是禁止無關人士進入的。"
+"2","","要進入神勇隊司令室嗎？"
+"3","","是"
+"4","","否"

@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFF1E5EXIT_00049_YESNO_Q,要離開芙蓉圓桌嗎？
-1,TEXT_CMNDEFF1E5EXIT_00049_YESNO_Y,是
-2,TEXT_CMNDEFF1E5EXIT_00049_YESNO_N,否
+"0","","要離開芙蓉圓桌嗎？"
+"1","","是"
+"2","","否"

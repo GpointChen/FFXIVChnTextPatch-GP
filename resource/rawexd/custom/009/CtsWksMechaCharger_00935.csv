@@ -2,5 +2,5 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSWKSMECHACHARGER_00935_TALK_ACTIVE,正在接受協助員投放的燃料……<hex:02100103>當前輸出功率：<hex:022003E80203>%。
-1,TEXT_CTSWKSMECHACHARGER_00935_TALK_NON_ACTIVE,野外探查器正在準備啟動……
+"0","","正在接受協助員投放的燃料……<hex:02100103>當前輸出功率：<hex:022003E80203>%。"
+"1","","野外探查器正在準備啟動……"

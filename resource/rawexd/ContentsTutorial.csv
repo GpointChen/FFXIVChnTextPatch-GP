@@ -1,13 +1,13 @@
 ﻿key,9,10
-#,Description,
+#,,
 offset,0,4
 int32,str,str
-0,,
-1,THE BOZJAN SOUTHERN FRONT,南方博茲雅戰線
-2,CONTENTS : DUNGEON,迷宮挑戰
-3,VARIANT DUNGEON,多變迷宮
-4,ISLAND SANCTUARY,開拓無人島
-5,HALL OF THE NOVICE,初學者學堂
-6,HALL OF THE NOVICE,初學者學堂
-7,THE CRESCENT ISLE,蜃景幻界新月島
-8,COSMO EXPLORER,宇宙探索
+"0","",""
+"1","","南方博茲雅戰線"
+"2","","迷宮挑戰"
+"3","","多變迷宮"
+"4","","開拓無人島"
+"5","","初學者學堂"
+"6","","初學者學堂"
+"7","","蜃景幻界新月島"
+"8","","宇宙探索"

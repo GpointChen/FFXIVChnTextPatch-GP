@@ -2,5 +2,5 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSERKEUREKA2EVENTCONFLUENCE1_00499_SYSTEM_000_080,發現了色彩暗淡的小塊結晶。<hex:02100103>看起來好像是魔素石，但是無法嵌入魔素板。<hex:02100103>趕緊將此事向可露兒進行報告吧。
-1,TEXT_CTSERKEUREKA2EVENTCONFLUENCE1_00499_TALK_ACTOR,
+"0","","發現了色彩暗淡的小塊結晶。<hex:02100103>看起來好像是魔素石，但是無法嵌入魔素板。<hex:02100103>趕緊將此事向可露兒進行報告吧。"
+"1","",""

@@ -2,14 +2,14 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_NO_PERMIT_TO_BUY1,要想以個人形式購買土地，必須有足夠的金幣支付費用，<hex:02100103>還要將任意職業升至50級。
-1,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_NO_PERMIT_TO_BUY2,此外，所屬黑渦團的情況下，軍銜需在「協漩尉」以上，<hex:02100103>所屬雙蛇黨的情況下，軍銜需在「協牙尉」以上，<hex:02100103>所屬恆輝隊的情況下，軍銜需在「協耀尉」以上。
-2,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_KUGANE_NOT_OPENED,白銀鄉現還處於售前展示狀態。<hex:02100103>在土地正式對外銷售前，請您耐心等待。
-3,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_KUGANE_NOT_ARROWED_TO_BUY,想要在白銀鄉購買土地，<hex:02100103>需要先完成「紅蓮之狂潮主線任務」中的「乘風破浪」。
-4,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_ISHGARD_NOT_OPENED,穹頂皓天現還處於售前展示狀態。<hex:02100103>在土地正式對外銷售前，請您耐心等待。
-5,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_ISHGARD_NOT_ARROWED_TO_BUY,想要在穹頂皓天購買土地，<hex:02100103>需要先完成「蒼穹之禁城主線任務」中的「絕命怒嚎」。
-6,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_LAND_LOTTERY_LOTTED,參與了<hex:022825FF0A>PlaceName<hex:FF17><hex:022813FF0E>TerritoryType<hex:E8020603><hex:0103> 第<hex:022003E80303>區 <hex:022003E80403>號的抽選。<hex:02100103>申請號碼為<hex:022003E80503>號。<hex:02100103>結果可於<hex:020703E80603><hex:022002DF03>/<hex:022002DE03>/<hex:022002DC03> <hex:022002DB03>:<hex:022402DA03>之後進行確認。
-7,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_LAND_LOTTERY_LOTTED_2,另外可以在快捷指令「任務情報」的「房屋」標籤頁中<hex:02100103>確認抽選土地、申請號碼及土地用途。
-8,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_LAND_LOTTERY_REFUND_FULL_GIL,若返還金幣後所持金幣超過上限，則無法返還。<hex:02100103>請減少所持金幣數量後再試。
-9,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_LAND_LOTTERY_GUIDE,正在參與其他土地的抽選。<hex:02100103>請通過已抽選土地的門牌確認結果。<hex:02100103><hex:02100103><hex:024804F201FA03><hex:024904F201FB03>※你參與抽選的土地為<hex:02100103>　<hex:022825FF0A>PlaceName<hex:FF17><hex:022813FF0E>TerritoryType<hex:E8020603><hex:0103> 第<hex:022003E80303>區 <hex:022003E80403>號<hex:0249020103><hex:0248020103><hex:02100103>
-10,TEXT_CMNDEFHOUSINGSIGNBOARD_00135_LAND_LOTTERY_GUIDE_OK,OK
+"0","","要想以個人形式購買土地，必須有足夠的金幣支付費用，<hex:02100103>還要將任意職業升至50級。"
+"1","","此外，所屬黑渦團的情況下，軍銜需在「協漩尉」以上，<hex:02100103>所屬雙蛇黨的情況下，軍銜需在「協牙尉」以上，<hex:02100103>所屬恆輝隊的情況下，軍銜需在「協耀尉」以上。"
+"2","","白銀鄉現還處於售前展示狀態。<hex:02100103>在土地正式對外銷售前，請您耐心等待。"
+"3","","想要在白銀鄉購買土地，<hex:02100103>需要先完成「紅蓮之狂潮主線任務」中的「乘風破浪」。"
+"4","","穹頂皓天現還處於售前展示狀態。<hex:02100103>在土地正式對外銷售前，請您耐心等待。"
+"5","","想要在穹頂皓天購買土地，<hex:02100103>需要先完成「蒼穹之禁城主線任務」中的「絕命怒嚎」。"
+"6","","參與了<hex:022825FF0A>PlaceName<hex:FF17><hex:022813FF0E>TerritoryType<hex:E8020603><hex:0103> 第<hex:022003E80303>區 <hex:022003E80403>號的抽選。<hex:02100103>申請號碼為<hex:022003E80503>號。<hex:02100103>結果可於<hex:020703E80603><hex:022002DF03>/<hex:022002DE03>/<hex:022002DC03> <hex:022002DB03>:<hex:022402DA03>之後進行確認。"
+"7","","另外可以在快捷指令「任務情報」的「房屋」標籤頁中<hex:02100103>確認抽選土地、申請號碼及土地用途。"
+"8","","若返還金幣後所持金幣超過上限，則無法返還。<hex:02100103>請減少所持金幣數量後再試。"
+"9","","正在參與其他土地的抽選。<hex:02100103>請通過已抽選土地的門牌確認結果。<hex:02100103><hex:02100103><hex:024804F201FA03><hex:024904F201FB03>※你參與抽選的土地為<hex:02100103>　<hex:022825FF0A>PlaceName<hex:FF17><hex:022813FF0E>TerritoryType<hex:E8020603><hex:0103> 第<hex:022003E80303>區 <hex:022003E80403>號<hex:0249020103><hex:0248020103><hex:02100103>"
+"10","","OK"

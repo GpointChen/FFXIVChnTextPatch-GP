@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONDOMACASTLE_00000_GRYNEWAHT_000_000,啊——<hex:02100103><hex:022903EB0203>——<hex:022903EB0203>——！
-1,TEXT_DUNGEONDOMACASTLE_00000_GRYNEWAHT_000_001,我……變強了……碾碎……天敵！<hex:02100103>啊——
-2,TEXT_DUNGEONDOMACASTLE_00000_GRYNEWAHT_000_010,這就……敗了？<hex:02100103>不要啊……我還……能……
+"0","","啊——<hex:02100103><hex:022903EB0203>——<hex:022903EB0203>——！"
+"1","","我……變強了……碾碎……天敵！<hex:02100103>啊——"
+"2","","這就……敗了？<hex:02100103>不要啊……我還……能……"

@@ -2,6 +2,6 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_DUNGEONBORDERAREA_00000_IMPERIALGUARDRED_000_000,果然是那個可惡的蠻族英雄在前面衝鋒陷陣嗎！
-1,TEXT_DUNGEONBORDERAREA_00000_IMPERIALGUARDBLUE_000_001,無法理解陛下理想的愚蠢之人 就死在這吧！
-2,TEXT_DUNGEONBORDERAREA_00000_IMPERIALGUARDRED_000_010,可惡……不愧是擊敗了殿下之人……<hex:02100103>時間已經拖延夠了 撤！
+"0","","果然是那個可惡的蠻族英雄在前面衝鋒陷陣嗎！"
+"1","","無法理解陛下理想的愚蠢之人 就死在這吧！"
+"2","","可惡……不愧是擊敗了殿下之人……<hex:02100103>時間已經拖延夠了 撤！"

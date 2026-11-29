@@ -1,7 +1,7 @@
 ﻿key,0,1
-#,Title,
+#,,
 offset,0,4
 int32,str,str
-0,,
-1,JOB HUD INFO,職業量譜說明
-2,,
+"0","",""
+"1","JOB HUD INFO","職業量譜說明"
+"2","",""

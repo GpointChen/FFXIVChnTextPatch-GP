@@ -2,57 +2,61 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_AETHERYTE_MAINMENU_TITLE,<hex:02280FFF0A>PlaceName<hex:E8020103>
-1,TEXT_AETHERYTE_TOWN_WARP,<hex:0212024603> 都市傳送網
-2,TEXT_AETHERYTE_HOUSING_WARP,<hex:0212024603> 冒險者住宅區傳送
-3,TEXT_AETHERYTE_MENU_WKT,<hex:0212024603> 跨界傳送
-4,TEXT_AETHERYTE_REGISTER_HOME_POINT_CHECKED,<hex:0212024503> 設定返回點
-5,TEXT_AETHERYTE_REGISTER_HOME_POINT,<hex:0212024603> 設定返回點
-6,TEXT_AETHERYTE_REGISTER_FAVORITE_CHECKED,<hex:0212024503> 添加到收藏夾
-7,TEXT_AETHERYTE_REGISTER_FAVORITE,<hex:0212024603> 添加到收藏夾
-8,TEXT_AETHERYTE_REGISTER_TOKEN_FAVORITE_CHECKED,<hex:020811E968FF06><hex:0212024403><hex:FF06><hex:0212027903><hex:03> 添加到免費點（靜態密碼鎖）
-9,TEXT_AETHERYTE_REGISTER_TOKEN_FAVORITE,<hex:0212024603> 添加到免費點（靜態密碼鎖）
-10,TEXT_AETHERYTE_REGISTER_PSPLUS_FAVORITE_CHECKED,<hex:020833E969FF17><hex:020813E4E94F64FF06><hex:0212027C03><hex:FF06><hex:0212027A03><hex:03><hex:FF17><hex:020813E4E94F64FF06><hex:0212024003><hex:FF06><hex:0212027B03><hex:03><hex:03> 添加到<hex:020822E4E94F64FF11>免費點PS Plus<hex:FF0A>免費點<hex:03>
-11,TEXT_AETHERYTE_REGISTER_PSPLUS_FAVORITE,<hex:020813E4E94F64FF06><hex:0212027C03><hex:FF06><hex:0212027A03><hex:03> 添加到<hex:020822E4E94F64FF11>免費點PS Plus<hex:FF0A>免費點<hex:03>
-12,TEXT_AETHERYTE_MOVE_INSTANCE,<hex:0212024603> 切換副本區
-13,TEXT_AETHERYTE_MENU_CANCEL,<hex:0212024603> 取消
-14,TEXT_AETHERYTE_AETHERNET_MENU_TITLE,請選擇目的地。<hex:02100103>當前地點：<hex:022903EA0203>
-15,TEXT_AETHERYTE_AETHERNET_MENU_TITLE_NONE_MESSAGE,<hex:02100103><hex:02100103>沒有可移動的城內乙太之晶。<hex:02100103><hex:02100103>
-16,TEXT_AETHERYTE_AETHERNET_DEST_NAME,<hex:02280FFF0A>PlaceName<hex:E8020103>
-17,TEXT_AETHERYTE_AETHERNET_MENU_CANCEL,取消
-18,TEXT_AETHERYTE_MOVE_INSTANCE_MENU_CANCEL,<hex:02280DFF06>Addon<hex:F6018FC90103>
-19,TEXT_AETHERYTE_FIRST_OPEN_01,開放了城內乙太之晶！
-20,TEXT_AETHERYTE_FIRST_OPEN_02,接觸城內乙太之晶後，<hex:02100103>可使用自由來往城內乙太之晶的都市傳送網。
-21,TEXT_AETHERYTE_FULL_OPEN_FST,開放了格里達尼亞的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到青貉門和黃蛇門，<hex:02100103>以及格里達尼亞飛艇坪！
-22,TEXT_AETHERYTE_FULL_OPEN_FST_WITH_WHITE_WOLF_GATE,開放了格里達尼亞的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到青貉門、黃蛇門和白狼門，<hex:02100103>以及格里達尼亞飛艇坪！
-23,TEXT_AETHERYTE_FULL_OPEN_SEA,開放了利姆薩·羅敏薩的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到和風陸門和暴風陸門，<hex:02100103>以及利姆薩·羅敏薩飛艇坪！
-24,TEXT_AETHERYTE_FULL_OPEN_WIL,開放了烏爾達哈的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到納爾之門、札爾之門和娜娜莫新門，<hex:02100103>以及烏爾達哈飛艇坪！
-25,TEXT_AETHERYTE_FULL_OPEN_GOLDSAUCER,開放了金碟遊樂場的所有城內乙太之晶！
-26,TEXT_AETHERYTE_FULL_OPEN_TOWN_ROC,開放了伊修加德的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到聖徒門！
-27,TEXT_AETHERYTE_FULL_OPEN_TOWN_IDYLLSHIRE,開放了田園郡的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到後記門！
-28,TEXT_AETHERYTE_FULL_OPEN_TOWN_IDYLLSHIRE_WITH_QUESTCOMP,開放了田園郡的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到後記門和序言門！
-29,TEXT_AETHERYTE_FULL_OPEN_TOWN_KUGANE,開放了黃金港的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到黃金港飛艇坪！
-30,TEXT_AETHERYTE_FULL_OPEN_TOWN_KUGANE_WITH_QUESTCOMP,開放了黃金港的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到紅玉海和黃金港飛艇坪！
-31,TEXT_AETHERYTE_FULL_OPEN_TOWN_RHALGRS_REACH,開放了神拳痕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到邊區！
-32,TEXT_AETHERYTE_FULL_OPEN_TOWN_RHALGRS_REACH_WITH_QUESTCOMP,開放了神拳痕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到邊區和山區！
-33,TEXT_AETHERYTE_FULL_OPEN_DOMAN_ENCLAVE,開放了多瑪飛地的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到無二江流域（延夏方面）！
-34,TEXT_AETHERYTE_FULL_OPEN_DOMAN_ENCLAVE_WITH_QUESTCOMP,開放了多瑪飛地的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到<hex:02100103>無二江流域（延夏方面）和甘戈斯了！
-35,TEXT_AETHERYTE_FULL_OPEN_CRYSTALIUM,開放了水晶都的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到雷克蘭德！
-36,TEXT_AETHERYTE_FULL_OPEN_EURMORE,開放了游末邦的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到珂露西亞島！
-37,TEXT_AETHERYTE_FULL_OPEN_OLD_SHARLAYAN,開放了舊薩雷安的所有城內乙太之晶！
-38,TEXT_AETHERYTE_FULL_OPEN_OLD_SHARLAYAN_WITH_QUESTCOMP,開放了舊薩雷安的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到迷津！
-39,TEXT_AETHERYTE_FULL_OPEN_RADZ_AT_HAN,開放了拉札罕的所有城內乙太之晶！
-40,TEXT_AETHERYTE_FULL_OPEN_RADZ_AT_HAN_WITH_QUESTCOMP,開放了拉札罕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到薩維奈島！
-41,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL,開放了圖萊尤拉的所有城內乙太之晶！
-42,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_0_0,開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到奧闊帕恰山！
-43,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_1_0,開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到克扎瑪烏卡濕地下游水域！
-44,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_2_0,開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到<hex:02100103>奧闊帕恰山和克扎瑪烏卡濕地下游水域！
-45,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_3_0,開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域和克扎瑪烏卡濕地上游水域！
-46,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_4_0,開放了圖萊尤拉的所有城內乙太之晶！
-47,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_4_1,作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域<hex:02100103>和亞克特爾樹海！
-48,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_5_0,開放了圖萊尤拉的所有城內乙太之晶！
-49,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_5_1,作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域、<hex:02100103>亞克特爾樹海和夏勞尼荒野！
-50,TEXT_AETHERYTE_FULL_OPEN_SOLUTION_NINE,開放了九號解決方案的所有城內乙太之晶！
-51,TEXT_AETHERYTE_FULL_OPEN_SOLUTION_NINE_1,作為獎勵，以後也可以傳送到遺產之地！
-52,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_6_0,開放了圖萊尤拉的所有城內乙太之晶！
-53,TEXT_AETHERYTE_FULL_OPEN_TULIYOLLAL_WITH_QUESTCOMP_6_1,作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域、<hex:02100103>亞克特爾樹海、夏勞尼荒野和幻境村！
+"0","","<hex:02280FFF0A>PlaceName<hex:E8020103>"
+"1","","<hex:0212024603> 都市傳送網"
+"2","","<hex:0212024603> 冒險者住宅區傳送"
+"3","","<hex:0212024603> 跨界傳送（前往其他伺服器遊玩）"
+"4","","<hex:0212024503> 設定返回點"
+"5","","<hex:0212024603> 設定返回點"
+"6","","<hex:0212024503> 添加到收藏夾"
+"7","","<hex:0212024603> 添加到收藏夾"
+"8","","<hex:020811E968FF06><hex:0212024403><hex:FF06><hex:0212027903><hex:03> 添加到免費點（靜態密碼鎖）"
+"9","","<hex:0212024603> 添加到免費點（靜態密碼鎖）"
+"10","","<hex:020833E969FF17><hex:020813E4E94F64FF06><hex:0212027C03><hex:FF06><hex:0212027A03><hex:03><hex:FF17><hex:020813E4E94F64FF06><hex:0212024003><hex:FF06><hex:0212027B03><hex:03><hex:03> 添加到<hex:020822E4E94F64FF11>免費點PS Plus<hex:FF0A>免費點<hex:03>"
+"11","","<hex:020813E4E94F64FF06><hex:0212027C03><hex:FF06><hex:0212027A03><hex:03> 添加到<hex:020822E4E94F64FF11>免費點PS Plus<hex:FF0A>免費點<hex:03>"
+"12","","<hex:020833E969FF17020813E4E94C08FF06021202B903FF060212027A0303FF17020813E4E94C08FF060212024003FF060212027B030303> 添加到免費點（<hex:020835E4E94C08FF174E696E74656E646F20537769746368204F6E6C696E65FF174E696E74656E646F20537769746368204F6E6C696E6503>）"
+"13","","<hex:020813E4E94C08FF06021202B903FF060212027A0303> 添加到免費點（<hex:020835E4E94C08FF174E696E74656E646F20537769746368204F6E6C696E65FF174E696E74656E646F20537769746368204F6E6C696E6503>）"
+"14","","需要加入Nintendo Switch Online才能使用免費點（Nintendo Switch Online）。<hex:02100103>※加入後請重新啟動遊戲。"
+"15","","確定"
+"16","","<hex:0212024603> 切換副本區"
+"17","","<hex:0212024603> 取消"
+"18","","請選擇目的地。<hex:02100103>當前地點：<hex:022903EA0203>"
+"19","","<hex:02100103><hex:02100103>沒有可移動的城內乙太之晶。<hex:02100103><hex:02100103>"
+"20","","<hex:02280FFF0A506C6163654E616D65E8020103>"
+"21","","取消"
+"22","","<hex:02280DFF064164646F6EF6018FC90103>"
+"23","","開放了城內乙太之晶！"
+"24","","接觸城內乙太之晶後，<hex:02100103>可使用自由來往城內乙太之晶的都市傳送網。"
+"25","","開放了格里達尼亞的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到青貉門和黃蛇門，<hex:02100103>以及格里達尼亞飛艇坪！"
+"26","","開放了格里達尼亞的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到青貉門、黃蛇門和白狼門，<hex:02100103>以及格里達尼亞飛艇坪！"
+"27","","開放了利姆薩·羅敏薩的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到和風陸門和暴風陸門，<hex:02100103>以及利姆薩·羅敏薩飛艇坪！"
+"28","","開放了烏爾達哈的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到納爾之門、札爾之門和娜娜莫新門，<hex:02100103>以及烏爾達哈飛艇坪！"
+"29","","開放了金碟遊樂場的所有城內乙太之晶！"
+"30","","開放了伊修加德的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可傳送到聖徒門！"
+"31","","開放了田園郡的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到後記門！"
+"32","","開放了田園郡的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到後記門和序言門！"
+"33","","開放了黃金港的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到黃金港飛艇坪！"
+"34","","開放了黃金港的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到紅玉海和黃金港飛艇坪！"
+"35","","開放了神拳痕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到邊區！"
+"36","","開放了神拳痕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到邊區和山區！"
+"37","","開放了多瑪飛地的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到無二江流域（延夏方面）！"
+"38","","開放了多瑪飛地的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到<hex:02100103>無二江流域（延夏方面）和甘戈斯了！"
+"39","","開放了水晶都的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到雷克蘭德！"
+"40","","開放了游末邦的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到珂露西亞島！"
+"41","","開放了舊薩雷安的所有城內乙太之晶！"
+"42","","開放了舊薩雷安的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到迷津！"
+"43","","開放了拉札罕的所有城內乙太之晶！"
+"44","","開放了拉札罕的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到薩維奈島！"
+"45","","開放了圖萊尤拉的所有城內乙太之晶！"
+"46","","開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到奧闊帕恰山！"
+"47","","開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到克扎瑪烏卡濕地下游水域！"
+"48","","開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到<hex:02100103>奧闊帕恰山和克扎瑪烏卡濕地下游水域！"
+"49","","開放了圖萊尤拉的所有城內乙太之晶！<hex:02100103>作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域和克扎瑪烏卡濕地上游水域！"
+"50","","開放了圖萊尤拉的所有城內乙太之晶！"
+"51","","作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域<hex:02100103>和亞克特爾樹海！"
+"52","","開放了圖萊尤拉的所有城內乙太之晶！"
+"53","","作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域、<hex:02100103>亞克特爾樹海和夏勞尼荒野！"
+"54","","開放了九號解決方案的所有城內乙太之晶！"
+"55","","作為獎勵，以後也可以傳送到遺產之地！"
+"56","","開放了圖萊尤拉的所有城內乙太之晶！"
+"57","","作為獎勵，以後也可以傳送到奧闊帕恰山、<hex:02100103>克扎瑪烏卡濕地下游水域、克扎瑪烏卡濕地上游水域、<hex:02100103>亞克特爾樹海、夏勞尼荒野和幻境村！"

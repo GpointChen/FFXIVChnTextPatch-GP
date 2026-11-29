@@ -2,8 +2,8 @@
 #,,
 offset,0,4
 int32,str,str
-0,TEXT_CTSMYCENTRANCE_00673_Q1_000_000,要做什麼？
-1,TEXT_CTSMYCENTRANCE_00673_MENU_CONTENT,進入「<hex:02281CFF17>ContentFinderCondition<hex:E8022C03>」
-2,TEXT_CTSMYCENTRANCE_00673_A1_000_001,詢問有關南方博茲雅戰線
-3,TEXT_CTSMYCENTRANCE_00673_A1_000_002,取消
-4,TEXT_CTSMYCENTRANCE_00673_TALK_ACTOR,
+"0","","要做什麼？"
+"1","","進入「<hex:02281CFF17>ContentFinderCondition<hex:E8022C03>」"
+"2","","詢問有關南方博茲雅戰線"
+"3","","取消"
+"4","",""
