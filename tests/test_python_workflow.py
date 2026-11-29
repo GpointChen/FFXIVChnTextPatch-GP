@@ -12,15 +12,29 @@ from ffxiv_patch.excel import (
     CsvSheet, Sheet, build_exd, encode_cell, encode_packed_uint, exd_rows, export_cell,
     packed_uint, preserve_empty_offsets, translated_page,
 )
-from ffxiv_patch.install import MANIFEST, apply_patch, file_hash, restore_patch
+from ffxiv_patch.install import MANIFEST, PatchCancelled, apply_patch, file_hash, restore_patch
 from ffxiv_patch.review_overrides import ReviewedDecision, source_digest
 from ffxiv_patch.selection import select_tables
 from ffxiv_patch.settings import load_settings, save_settings
+from ffxiv_patch.simplified import Simplified
 from ffxiv_patch.sqpack import ExdPack, FormatError, compressed_blocks, path_hash, read_texture
 from ffxiv_patch.translation import Traditional, apply_reviewed_decision, finalize, omit_native_strings, prepare
 
 
 class CsvTests(unittest.TestCase):
+    def test_simplify_keeps_character_count_and_se_string_arguments(self):
+        with TemporaryDirectory() as directory:
+            dictionary = Path(directory) / "TSCharacters.txt"
+            dictionary.write_text("設定\t设置中\n設\t设\n臺\t台\n灣\t台湾\n", encoding="utf-8")
+            convert = Simplified(dictionary)
+            opaque_argument = b"\xff\x04" + "臺".encode()
+            branch = b"\xff\x04" + "臺".encode()
+            frame = b"\x02\x08\x0b" + opaque_argument + branch + b"\x03"
+            result = convert("設定臺灣".encode() + frame)
+            expected_branch = b"\xff\x04" + "台".encode()
+            self.assertEqual(result, "设定台灣".encode() + b"\x02\x08\x0b" + opaque_argument + expected_branch + b"\x03")
+            self.assertEqual(len(convert.text("設定臺灣")), 4)
+
     def test_export_round_trip_preserves_payload_and_literal_hex_prefix(self):
         original = b" <hex:02100103> \r\n\x02\x10\x01\x03 "
         with TemporaryDirectory() as directory:
@@ -424,7 +438,11 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "interrupted"):
                 apply_patch(self.game, self.package, self.backup)
         copyfile(self.package / self.names[0], self.archive / self.names[0])
-        self.assertEqual(apply_patch(self.game, self.package, self.backup), 1)
+        with self.assertRaises(PatchCancelled):
+            apply_patch(self.game, self.package, self.backup, confirm_reapply=lambda _switching: False)
+        self.assertEqual((self.archive / self.names[1]).read_bytes(), b"stock")
+        self.assertEqual((self.backup / self.names[0]).read_bytes(), b"stock")
+        self.assertEqual(apply_patch(self.game, self.package, self.backup, confirm_reapply=lambda _switching: True), 1)
         self.assertEqual(apply_patch(self.game, self.package, self.backup), 0)
         self.assertEqual(restore_patch(self.game, self.backup), 2)
         self.assertEqual(restore_patch(self.game, self.backup), 0)
@@ -442,3 +460,28 @@ class InstallTests(unittest.TestCase):
             apply_patch(self.game, self.package, self.backup)
         self.assertFalse(self.backup.exists())
         self.assertEqual((self.archive / self.names[0]).read_bytes(), b"stock")
+
+    def test_confirmed_switch_reuses_stock_backup_and_remains_restorable(self):
+        apply_patch(self.game, self.package, self.backup)
+        next_package = self.package.with_name("next")
+        next_package.mkdir()
+        manifest = json.loads((self.package / MANIFEST).read_text(encoding="utf-8"))
+        for name in self.names:
+            (next_package / name).write_bytes(b"second patch")
+            manifest["files"][name]["after"] = file_hash(next_package / name)
+        (next_package / MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
+        prompts = []
+
+        def confirm(switching):
+            prompts.append(switching)
+            return len(prompts) > 1
+
+        with self.assertRaises(PatchCancelled):
+            apply_patch(self.game, next_package, self.backup, confirm_reapply=confirm)
+        self.assertEqual((self.archive / self.names[0]).read_bytes(), b"patched")
+        self.assertEqual(apply_patch(self.game, next_package, self.backup, confirm_reapply=confirm), 2)
+        self.assertEqual(prompts, [True, True])
+        self.assertEqual(restore_patch(self.game, self.backup), 2)
+        for name in self.names:
+            self.assertEqual((self.archive / name).read_bytes(), b"stock")
+            self.assertEqual((self.backup / name).read_bytes(), b"stock")

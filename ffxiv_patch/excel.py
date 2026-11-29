@@ -289,7 +289,7 @@ def export_cell(data: bytes) -> str:
     return "".join(chunks)
 
 
-def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_empty=()) -> tuple[bytes, int]:
+def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_empty=(), *, convert=None) -> tuple[bytes, int]:
     rows = {}
     replacements = 0
     for key, row in exd_rows(data):
@@ -302,6 +302,9 @@ def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_emp
                 try:
                     translation = encode_cell(location)
                     check_payloads(translation)
+                    if convert is not None:
+                        translation = convert(translation)
+                        check_payloads(translation)
                 except FormatError as error:
                     raise FormatError(f"row {key} offset {offset}: {error}") from error
                 replacements += translation != original

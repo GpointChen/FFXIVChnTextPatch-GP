@@ -15,6 +15,7 @@ from .excel import CsvSheet, Sheet, check_payloads, encode_cell, exd_rows, is_pr
 from .export import export_csv
 from .install import apply_patch, game_data, restore_patch, write_json
 from .selection import LANGUAGES, csv_paths, select_tables, table_name
+from .simplified import Simplified
 from .sqpack import ExdPack, FormatError, MissingPackEntry
 from .translation import finalize, prepare
 
@@ -34,7 +35,7 @@ class Report:
             self.examples[category].append(detail)
 
 
-def validate_sheet(source, reference, csv_path, table, language, report):
+def validate_sheet(source, reference, csv_path, table, language, report, *, convert=None):
     translations = CsvSheet.read(csv_path)
     for duplicate in translations.duplicate_keys:
         report.record("duplicate_csv_keys", f"{table}: {duplicate}")
@@ -107,6 +108,9 @@ def validate_sheet(source, reference, csv_path, table, language, report):
                     continue
                 try:
                     check_payloads(expected)
+                    if convert is not None:
+                        expected = convert(expected)
+                        check_payloads(expected)
                 except FormatError as error:
                     report.record("invalid_payload_framing", f"{location}: {error}")
                 report.counts[
@@ -136,6 +140,7 @@ def validate_sheet(source, reference, csv_path, table, language, report):
 
 def validate(args, tables, paths, *, report_path=None):
     report = Report(args.examples)
+    convert = Simplified() if getattr(args, "simplify", False) else None
     reference_exclusions = {table_name(table) for table in args.exclude_reference_table}
     with ExitStack() as stack:
         source = stack.enter_context(ExdPack(args.source))
@@ -151,7 +156,7 @@ def validate(args, tables, paths, *, report_path=None):
                 report.record("reference_exclusions", table)
                 sheet_reference = None
             try:
-                validate_sheet(source, sheet_reference, csv_path, table, args.language, report)
+                validate_sheet(source, sheet_reference, csv_path, table, args.language, report, convert=convert)
             except UnicodeDecodeError as error:
                 report.record("invalid_csv_encoding", f"{table}: {error}")
             except ERRORS as error:
@@ -238,9 +243,11 @@ def main():
     )
     command.add_argument("--examples", type=int, default=5, help="maximum examples per finding")
     command.add_argument("--json", action="store_true")
+    command.add_argument("--simplify", action="store_true", help="validate the Simplified Chinese replacement text")
     builder = commands.add_parser("build", help="stage a text patch and optional fonts in a new directory")
     builder.add_argument("--output", required=True, type=Path)
     builder.add_argument("--font-only", action="store_true", help="stage fonts without requiring any CSVs")
+    builder.add_argument("--simplify", action="store_true", help="convert replacement text to Simplified Chinese one character at a time")
     exporter = commands.add_parser("export", help="export UTF-8 text CSVs from game data")
     exporter.add_argument("--output", required=True, type=Path)
     automation = commands.add_parser("pipeline", help="export from one client and stage a patch for another")
@@ -358,6 +365,7 @@ def main():
             font_dir=args.font_dir,
             target_version=version,
             text=not font_only,
+            simplify=args.simplify,
             notify=notify,
         )
         print(

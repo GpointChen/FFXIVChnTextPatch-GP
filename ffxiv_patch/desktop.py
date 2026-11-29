@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .build import build
 from .install import (
-    MANIFEST, apply_patch, check_version, game_data, legacy_backup_files,
+    MANIFEST, PatchCancelled, apply_patch, check_version, game_data, legacy_backup_files,
     read_manifest, restore_patch, verify_files,
 )
 from .selection import LANGUAGES, csv_paths, select_tables
@@ -32,7 +32,7 @@ SURFACE = "#ffffff"
 ACCENT = "#235ca5"
 
 
-def run_operation(config, command, notify, output=None):
+def run_operation(config, command, notify, output=None, *, confirm_reapply=None):
     if not config.game:
         raise FormatError("請選擇遊戲安裝目錄。")
     game = Path(config.game)
@@ -45,7 +45,7 @@ def run_operation(config, command, notify, output=None):
     if command == "apply_package":
         if not config.package:
             raise FormatError("請選擇含 ffxiv-patch.json 的補丁資料夾。")
-        changed = apply_patch(game, Path(config.package), backup, notify=notify)
+        changed = apply_patch(game, Path(config.package), backup, notify=notify, confirm_reapply=confirm_reapply)
         return f"套用完成 · {changed} 個檔案"
     if not (config.text or config.font):
         raise FormatError("請至少選擇文本或字體。")
@@ -75,7 +75,7 @@ def run_operation(config, command, notify, output=None):
         return build(source, destination, ((name, paths[name]) for name in tables),
                      config.language, LANGUAGES[config.language], False,
                      font_dir=Path(config.font_dir) if config.font else None,
-                     target_version=version, text=config.text, notify=notify)
+                     target_version=version, text=config.text, notify=notify, simplify=config.simplify)
 
     if command == "build":
         pages, cells, fonts = assemble(output)
@@ -85,7 +85,7 @@ def run_operation(config, command, notify, output=None):
     with TemporaryDirectory(dir=backup.parent, prefix=".ffxiv-desktop-") as temp:
         package = Path(temp) / "patch"
         assemble(package)
-        changed = apply_patch(game, package, backup, notify=notify)
+        changed = apply_patch(game, package, backup, notify=notify, confirm_reapply=confirm_reapply)
     return f"套用完成 · {changed} 個檔案"
 
 
@@ -139,6 +139,7 @@ def launch(settings_path, java_path):
     language = tk.StringVar(root, LANGUAGE_LABELS[settings.language])
     text = tk.BooleanVar(root, settings.text)
     font = tk.BooleanVar(root, settings.font)
+    simplify = tk.BooleanVar(root, settings.simplify)
     excludes = tk.StringVar(root, "|".join(settings.exclusions))
     status = tk.StringVar(root, "就緒")
     queue = Queue()
@@ -148,7 +149,7 @@ def launch(settings_path, java_path):
     def snapshot():
         values = {key: variable.get().strip() for key, variable in fields.items()}
         return Settings(**values, language=LANGUAGE_CODES[language.get()], input_mode=mode.get(),
-                        text=text.get(), font=font.get(),
+                        text=text.get(), font=font.get(), simplify=simplify.get(),
                         exclusions=tuple(item.strip() for item in excludes.get().split("|") if item.strip()))
 
     def save():
@@ -212,7 +213,9 @@ def launch(settings_path, java_path):
     check_font = ttk.Checkbutton(options, text="替換字體", variable=font)
     check_text.pack(side="left", padx=(12, 6))
     check_font.pack(side="left")
-    controls.extend((combo, check_text, check_font))
+    check_simplify = ttk.Checkbutton(options, text="輸出簡體（逐字）", variable=simplify)
+    check_simplify.pack(side="left", padx=(6, 0))
+    controls.extend((combo, check_text, check_font, check_simplify))
     csv_controls = path_row(csv_panel, 1, "繁中 CSV", "csv_dir")
     font_controls = path_row(csv_panel, 2, "字體目錄", "font_dir")
     path_row(package_panel, 0, "補丁目錄", "package")
@@ -295,7 +298,7 @@ def launch(settings_path, java_path):
     def refresh(*_args):
         for control in controls:
             control.state(["disabled" if active else "!disabled"])
-        for control in (*csv_controls, exclude_entry, exclude_button, combo):
+        for control in (*csv_controls, exclude_entry, exclude_button, combo, check_simplify):
             if not text.get():
                 control.state(["disabled"])
         for control in font_controls:
@@ -337,12 +340,19 @@ def launch(settings_path, java_path):
             logger.info("%s", message)
             queue.put(("progress", message))
 
+        def confirm_reapply(switching):
+            answer = Queue(maxsize=1)
+            queue.put(("confirm", (answer, switching)))
+            return answer.get()
+
         def worker():
             try:
-                result = run_operation(config, command, notify, output)
+                result = run_operation(config, command, notify, output, confirm_reapply=confirm_reapply)
                 if output is not None:
                     queue.put(("package", str(output)))
                 queue.put(("done", result))
+            except PatchCancelled:
+                queue.put(("cancelled", "已取消套用"))
             except Exception as error:
                 logger.exception("Patch operation failed")
                 queue.put(("error", str(error) or type(error).__name__))
@@ -355,6 +365,18 @@ def launch(settings_path, java_path):
         try:
             for _ in range(200):
                 kind, message = queue.get_nowait()
+                if kind == "confirm":
+                    answer, switching = message
+                    question = (
+                        "目前已套用另一份補丁。要用現有備份還原原檔，再套用選取的補丁嗎？"
+                        if switching else "遊戲中已有這份補丁的檔案。要繼續確認備份並完成套用嗎？"
+                    )
+                    answer.put(messagebox.askyesno(
+                        "偵測到已套用補丁",
+                        question,
+                        default="no", parent=root,
+                    ))
+                    continue
                 if kind == "package":
                     fields["package"].set(message)
                     continue
@@ -370,7 +392,7 @@ def launch(settings_path, java_path):
                     refresh()
                     progress.stop()
                     progress.configure(mode="determinate", maximum=100, value=100 if kind == "done" else 0)
-                    status.set(message if kind == "done" else "操作失敗")
+                    status.set("操作失敗" if kind == "error" else message)
                     if kind == "error":
                         messagebox.showerror("FFXIV 繁體中文補丁", message, parent=root)
         except Empty:

@@ -17,6 +17,10 @@ MANIFEST = "ffxiv-patch.json"
 ARCHIVE_FILE = re.compile(r"(?:000000|0a0000)\.win32\.(?:index2?|dat[0-7])")
 
 
+class PatchCancelled(Exception):
+    """The user declined to apply a package to an already patched installation."""
+
+
 def game_data(path: Path) -> tuple[Path, str | None]:
     path = path.resolve()
     if (path / "game").is_dir():
@@ -128,7 +132,7 @@ def check_version(manifest, version: str | None):
         raise FormatError(f"game version {version!r} differs from {manifest['version']!r}")
 
 
-def apply_patch(installation: Path, package: Path, backup: Path, *, notify=lambda _: None):
+def apply_patch(installation: Path, package: Path, backup: Path, *, notify=lambda _: None, confirm_reapply=None):
     target, version = game_data(installation)
     package, backup = package.resolve(), backup.resolve()
     manifest = read_manifest(package / MANIFEST)
@@ -138,12 +142,40 @@ def apply_patch(installation: Path, package: Path, backup: Path, *, notify=lambd
     check_version(manifest, version)
     with install_lock(target):
         verify_files(package, files, "after")
+        previous = manifest
         if backup.exists():
-            if read_manifest(backup / MANIFEST) != manifest or (backup / "target.txt").read_text(encoding="utf-8") != str(target):
+            previous = read_manifest(backup / MANIFEST)
+            check_version(previous, version)
+            if (backup / "target.txt").read_text(encoding="utf-8") != str(target):
+                raise FormatError(f"{backup}: belongs to a different installation")
+            if previous != manifest and (
+                confirm_reapply is None
+                or {name: hashes["before"] for name, hashes in previous["files"].items()}
+                != {name: hashes["before"] for name, hashes in files.items()}
+            ):
                 raise FormatError(f"{backup}: belongs to a different patch or installation")
-            verify_files(backup, files, "before")
-        else:
-            verify_files(target, files, "before")
+            verify_files(backup, previous["files"], "before")
+        switching = previous != manifest
+        patched = False
+        for name, hashes in previous["files"].items():
+            digest = file_hash(target / name)
+            if digest not in hashes.values():
+                raise FormatError(f"{name}: SHA-256 與這份補丁的原版及成品皆不符。若已套用其他補丁，請先還原原檔。")
+            patched |= digest == hashes["after"] and digest != hashes["before"]
+        if patched and confirm_reapply is not None and not confirm_reapply(switching):
+            raise PatchCancelled()
+        if switching:
+            if patched:
+                replace_files(target, backup, previous["files"], "before", notify=notify)
+            # Stock files match both manifests. Each side of the atomic
+            # metadata update can restore or resume its own version.
+            with TemporaryDirectory(dir=backup, prefix=".ffxiv-manifest-") as directory:
+                updated = Path(directory) / MANIFEST
+                write_json(updated, manifest)
+                updated.replace(backup / MANIFEST)
+        elif not backup.exists():
+            if patched:
+                raise FormatError("偵測到已套用的檔案。請選擇當初的備份目錄，或先還原原檔。")
             with TemporaryDirectory(dir=backup.parent, prefix=".ffxiv-backup-") as work:
                 stage = Path(work) / "backup"
                 stage.mkdir()

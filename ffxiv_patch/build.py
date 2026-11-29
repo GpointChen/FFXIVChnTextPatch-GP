@@ -10,13 +10,14 @@ from tempfile import TemporaryDirectory
 from .excel import CsvSheet, Sheet, preserve_empty_offsets, translated_page
 from .install import archive_hashes, write_manifest
 from .selection import TARGET_ONLY_TABLES
+from .simplified import Simplified
 from .sqpack import ExdPack, FormatError, MissingPackEntry, standard_entry, texture_entry
 
 
 def build(
     source: Path, output: Path, tables, language: str, language_id: int, selected: bool,
     *, font_dir: Path | None = None, target_version: str | None = None, text: bool = True,
-    notify=print,
+    notify=print, simplify: bool = False,
 ):
     source = source.resolve()
     output = output.resolve()
@@ -29,12 +30,13 @@ def build(
     if not archives:
         raise FormatError("select text, font, or both")
     baseline = archive_hashes(source, archives)
+    convert = Simplified() if text and simplify else None
     with TemporaryDirectory(dir=output.parent, prefix=".ffxiv-patch-") as scratch:
         stage = Path(scratch) / "sqpack"
         stage.mkdir()
         font_count = stage_fonts(source, stage, font_dir, notify) if font_dir else 0
         pages, replacements = (
-            stage_text(source, stage, tables, language, language_id, selected, notify)
+            stage_text(source, stage, tables, language, language_id, selected, notify, convert=convert)
             if text else (0, 0)
         )
         write_manifest(source, stage, target_version, baseline)
@@ -42,7 +44,7 @@ def build(
     return pages, replacements, font_count
 
 
-def stage_text(source, stage, tables, language, language_id, selected, notify):
+def stage_text(source, stage, tables, language, language_id, selected, notify, *, convert=None):
     expected_pages = {}
     replacements = 0
     for file in source.glob("0a0000.win32.dat[0-7]"):
@@ -95,7 +97,7 @@ def stage_text(source, stage, tables, language, language_id, selected, notify):
                             raise
                         notify(f"Skipping missing EXD page {path}")
                         continue
-                    translated, count = translated_page(raw_page, sheet, translations, protected_empty)
+                    translated, count = translated_page(raw_page, sheet, translations, protected_empty, convert=convert)
                     locator = dat.tell() // 8
                     if locator > 0xFFFFFFFF:
                         raise FormatError("appended data cannot be addressed by the index")

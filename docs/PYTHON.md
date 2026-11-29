@@ -21,6 +21,8 @@ CSV 統一用 UTF-8 讀取，可含 BOM。與歷史補丁比對時，可重複�
 - 選擇「CSV 與字體」，設定目標語言槽和資源目錄，再按「備份並套用」或「只產生補丁…」。只產包會將結果放在選定的輸出位置。
 - 已有補丁時，選擇「已有 SqPack 補丁」，並指定含有 `ffxiv-patch.json` 的目錄。
 - 要復原時，選擇當初的備份目錄，再按「還原原檔」。遊戲與啟動器關閉後再套用或還原。
+- 勾選「輸出簡體（逐字）」可用繁中 CSV 產出簡體文本。只套用一字對一字的 OpenCC 字表，可辨識的 SeString 分支只轉換顯示文字，指令參數及未知指令原封保留。
+- 套用時會以 SHA-256 比對遊戲檔案。偵測到已套用或中斷的補丁時會詢問是否繼續。如果新舊補丁對應同一組原檔，確認後可以用現有備份還原，再套用新補丁。
 
 也可從終端機啟動相同視窗。
 
@@ -31,6 +33,21 @@ python -B -m ffxiv_patch build --source ../data/backup-20251219 --font-only --fo
 ```
 
 桌面版將設定儲存到 `ffxiv-settings.json`。已有舊版設定時，可在首次啟動透過 `gui --java-settings` 指定 Java 的 `global.properties`。視窗顯示產包和檔案操作進度，詳細日誌保存在設定檔旁的 `debug.log`。命令列也可用 `--log-file` 保存日誌。
+
+命令列產包及回讀簡體文本時，分別在 `build` 與 `validate` 加上 `--simplify`。
+
+## 產生 Windows 發佈包
+
+在 Windows 建置環境安裝 PyInstaller，使用未套補丁的國際服安裝目錄執行下列指令。`--baseline-manifest` 可用既有補丁清單中的原版 SHA-256 核對來源。
+
+```powershell
+python -m pip install PyInstaller==6.19.0
+python -B -m scripts.create_release --source D:/FFXIV-Global-Clean --csv-dir resource/rawexd --version p0.0.1 --output ../data/release-p0.0.1
+```
+
+產出五個 ZIP。PYW 版使用已安裝的 Python。Portable EXE 版請整包解壓，保留執行檔旁的資源及執行環境。日文與英文直替包都搭載繁中 CSV 產出的文字補丁和高畫質字體。
+
+使用直替包或原檔還原包前，請核對檔名的客戶端版本。關閉遊戲與啟動器後，將所選 ZIP 中的六個 `.win32.*` 遊戲檔放到國際服的 `game/sqpack/ffxiv`。直替包內的 `ffxiv-patch.json` 供桌面工具驗證套用使用。
 
 `--exclude-table quest` 會排除該目錄下所有表。`--exclude-table Addon` 只排除同名表。此選項也可用在 `validate`。文本與字庫產包仍沿用歷史補丁的 `.index` 指標和 `.dat0` 附加方式，`.index2` 原樣複製。離線讀取器另支援 `.index2`、type 3 和多 mip 紋理讀取。目前已實測的字庫產包輸入為 repo 裡的單 mip 高畫質字庫。
 

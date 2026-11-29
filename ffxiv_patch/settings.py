@@ -22,6 +22,7 @@ class Settings:
     exclusions: tuple[str, ...] = ()
     package: str = ""
     input_mode: str = "csv"
+    simplify: bool = False
 
 
 def java_settings(path: Path) -> Settings:
@@ -68,6 +69,7 @@ def load_settings(path: Path, java_path: Path):
             or data.input_mode not in ("csv", "package")
             or not isinstance(data.text, bool)
             or not isinstance(data.font, bool)
+            or not isinstance(data.simplify, bool)
             or not isinstance(data.exclusions, (list, tuple))
             or any(not isinstance(item, str) for item in data.exclusions)
         ):
