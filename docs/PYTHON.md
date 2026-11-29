@@ -15,7 +15,11 @@ CSV 統一用 UTF-8 讀取，可含 BOM。與歷史補丁比對時，可重複�
 
 ## CSV 模式與桌面工具
 
-在 Windows 安裝 Python 後，雙擊 [FFXIV繁中補丁.pyw](../FFXIV繁中補丁.pyw) 開啟主視窗。
+在 Windows 安裝 Python 後，雙擊 [FFXIVPatchTool.pyw](../FFXIVPatchTool.pyw) 開啟主視窗。
+
+範例設定選擇日文槽，並勾選替換文本和字體。
+
+![FFXIV 補丁工具的日文槽範例設定](patch-tool-example-config.jpg)
 
 - 選擇遊戲安裝目錄和備份位置。瀏覽至備份的上層資料夾時，工具會填入新的備份目錄名稱。
 - 選擇「CSV 與字體」，設定目標語言槽和資源目錄，再按「備份並套用」或「只產生補丁…」。只產包會將結果放在選定的輸出位置。

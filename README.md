@@ -6,7 +6,7 @@ English description can be found in [Wiki pages](https://github.com/GpointChen/F
 ## 開始使用
 
 1. 安裝 Python 3.11 或更新版本，並保留 Windows 安裝程式的 Tcl/Tk 選項。
-2. 雙擊 [FFXIV繁中補丁.pyw](FFXIV繁中補丁.pyw)。
+2. 雙擊 [FFXIVPatchTool.pyw](FFXIVPatchTool.pyw)。
 3. 選擇遊戲安裝目錄、備份位置、語言槽和 CSV。隨附的 `resource/rawexd` 是目前可用的繁體中文CSV。
 4. 關閉遊戲和啟動器，再按「備份並套用」。需要復原時選擇同一個備份目錄，按「還原原檔」。
 

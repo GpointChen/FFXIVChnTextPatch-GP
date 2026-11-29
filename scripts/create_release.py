@@ -18,7 +18,7 @@ from ffxiv_patch.sqpack import FormatError
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LAUNCHER = "FFXIV繁中補丁.pyw"
+LAUNCHER = "FFXIVPatchTool.pyw"
 ARCHIVES = ("000000", "0a0000")
 GAME_FILES = tuple(f"{archive}.win32.{suffix}" for archive in ARCHIVES for suffix in ("dat0", "index", "index2"))
 GAME_PATH = r"game\sqpack\ffxiv"
@@ -29,7 +29,8 @@ def copy_app_assets(destination, csv_directory):
         copyfile(ROOT / name, destination / name)
     docs = destination / "docs"
     docs.mkdir()
-    copyfile(ROOT / "docs" / "PYTHON.md", docs / "PYTHON.md")
+    for name in ("PYTHON.md", "patch-tool-example-config.jpg"):
+        copyfile(ROOT / "docs" / name, docs / name)
     resource = destination / "resource"
     resource.mkdir()
     for name in ("font", "nlpcn", "opencc"):
