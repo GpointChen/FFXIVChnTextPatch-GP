@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "cells": [
+    {
+      "table": "MainCommand",
+      "row": 99,
+      "offset": 0,
+      "column": "5",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "d639851d5db3b5b1b759c32e4ddc9782ab8e32813af115d6cc2f3dbc9797f369",
+      "text": "設定分享"
+    },
+    {
+      "table": "MainCommand",
+      "row": 99,
+      "offset": 4,
+      "column": "6",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "8a65ccec175260543c92b5894f3974a31ad176045f33ff0fb940f12f0b4dad07",
+      "text": "將熱鍵欄和各種設定暫時儲存到伺服器，供其他角色使用。"
+    }
+  ]
+}
