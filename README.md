@@ -11,6 +11,6 @@
 
 有 Python 產出的 SqPack 時，可切換到「已有 SqPack 補丁」，選擇含 `ffxiv-patch.json` 的資料夾。
 
-文字匯出、簡繁轉換、審校、驗證與命令列操作見 [Python 使用說明](docs/PYTHON.md)。移植的驗證結果見 [Java 與 Python 審核報告](docs/java-python-audit.html)。
+文字匯出、簡繁轉換、審校、驗證與命令列操作見 [Python 使用說明](docs/PYTHON.md)。
 
 原版實作與歷史使用說明保存在 [Java 分支](https://github.com/GpointChen/FFXIVChnTextPatch-GP/tree/java)。本專案使用 [GPL-3.0](LICENSE)。

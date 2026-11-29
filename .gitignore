@@ -9,3 +9,5 @@ __pycache__/
 /resource/rawexd-*/
 /resource/text/
 .DS_Store
+/docs/java-python-audit.html
+/docs/java-python-audit.json
