@@ -128,12 +128,8 @@ def prepare(
             old_final = read_sheet(final.get(table), table)
             checks_target = any(decision.target_sha256 for decision in reviewed_cells.values())
             original_target = (
-                target_strings(target, table, menu_only=table == "customtalk" and not (checks_target or fallback_cells))
-                if target is not None and (checks_target or fallback_cells or table in {"customtalk", "fate"}) else {}
-            )
-            english_menu = (
-                target_strings(target, table, language="en", menu_only=True)
-                if target is not None and table == "customtalk" else {}
+                target_strings(target, table)
+                if target is not None and (checks_target or fallback_cells or table == "fate") else {}
             )
             titles = {}
             blocked_titles = set()
@@ -153,14 +149,6 @@ def prepare(
                         counts["addon_preserved_main_titles"] += 1
                         continue
                     latest = current.cell(row, offset)
-                    menu = table == "customtalk" and current.column_key(offset) == "64"
-                    english_only_menu = menu and not original_target.get((row, offset))
-                    if english_only_menu:
-                        if not english_menu.get((row, offset)):
-                            if latest:
-                                counts["target_menu_unavailable" if target is None else "empty_target_menu"] += 1
-                            proposed[row, offset] = ""
-                            continue
                     if RSV_PLACEHOLDER.fullmatch(latest):
                         proposed[row, offset] = ""
                         counts["runtime_placeholders"] += 1
@@ -168,8 +156,6 @@ def prepare(
                     same_schema = same_translation_column(table, offset, current, baseline)
                     old = baseline.cell(row, offset) if has_cell(baseline, row, offset) else None
                     fixed = old_final.cell(row, offset) if has_cell(old_final, row, offset) else None
-                    if english_only_menu and fixed == "":
-                        fixed = None
                     if table == "fate" and not fixed and latest:
                         if original_target.get((row, offset)) == encode_cell(latest):
                             proposed[row, offset] = ""
@@ -397,20 +383,20 @@ def apply_reviewed_decision(decision, source: str, converter: Traditional, targe
     return text if source_digest(text) == decision.result_sha256 else None
 
 
-def target_strings(client: Path, table: str, *, language: str = "ja", menu_only: bool = False) -> dict[tuple[int, int], bytes]:
+def target_strings(client: Path, table: str, *, language: str = "ja") -> dict[tuple[int, int], bytes]:
     directory, _ = game_data(client)
     with ExdPack(directory) as pack:
-        return pack_strings(pack, table, language, LANGUAGES[language], menu_only=menu_only)
+        return pack_strings(pack, table, language, LANGUAGES[language])
 
 
-def pack_strings(pack: ExdPack, table: str, language: str, language_id: int, *, menu_only: bool = False):
+def pack_strings(pack: ExdPack, table: str, language: str, language_id: int):
     try:
         header = Sheet.read(pack.read(f"exd/{table}.exh"))
     except MissingPackEntry:
         return {}
     if header.variant != 1 or language_id not in header.languages:
         return {}
-    offsets = tuple(offset for index, offset in header.string_columns if not menu_only or index == 64)
+    offsets = header.string_offsets
     return {
         (row, offset): value
         for page in header.pages
@@ -423,9 +409,6 @@ def omit_native_strings(pack: ExdPack, table: str, sheet: CsvSheet, changes: dic
     japanese = pack_strings(pack, table, "ja", 1)
     english = pack_strings(pack, table, "en", 2) if language != "ja" else {}
     selected = {"ja": japanese, "en": english}.get(language)
-    menu = {
-        offset for offset in sheet.string_columns if sheet.column_key(offset) == "64"
-    } if table == "customtalk" and selected is not None else set()
     for row in sheet.rows:
         for offset in sheet.string_columns:
             key = row, offset
@@ -433,6 +416,6 @@ def omit_native_strings(pack: ExdPack, table: str, sheet: CsvSheet, changes: dic
             if not value:
                 continue
             encoded = encode_cell(value)
-            if (selected is not None and (encoded == selected.get(key) or offset in menu and not selected.get(key))
+            if (selected is not None and encoded == selected.get(key)
                     or encoded == japanese.get(key) and (encoded == english.get(key) or KANA.search(value))):
                 changes[key] = ""

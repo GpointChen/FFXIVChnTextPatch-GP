@@ -22,10 +22,11 @@ CSV 統一用 UTF-8 讀取，可含 BOM。與歷史補丁比對時，可重複�
 ![FFXIV 補丁工具的日文槽範例設定](patch-tool-example-config.jpg)
 
 - 選擇遊戲安裝目錄和備份位置。瀏覽至備份的上層資料夾時，工具會填入新的備份目錄名稱。
-- 選擇「CSV 與字體」，設定目標語言槽和資源目錄，再按「備份並套用」或「只產生補丁…」。只產包會將結果放在選定的輸出位置。
+- 選擇「CSV 與字體」，選擇要覆蓋的遊戲語言槽，並指定 CSV 和字體目錄，再按「備份並套用」或「只產生補丁…」。只產包會將結果放在選定的輸出位置。
 - 已有補丁時，選擇「已有 SqPack 補丁」，並指定含有 `ffxiv-patch.json` 的目錄。
 - 要復原時，選擇當初的備份目錄，再按「還原原檔」。遊戲與啟動器關閉後再套用或還原。
-- 勾選「輸出簡體（逐字）」可用繁中 CSV 產出簡體文本。只套用一字對一字的 OpenCC 字表，可辨識的 SeString 分支只轉換顯示文字，指令參數及未知指令原封保留。
+- 「保護表與欄位」預設勾選，會略過設定中的整張表及部分欄位。取消勾選後可用自備 CSV 套用這些內容。「排除表／目錄」仍會依使用者的設定略過。
+- 勾選「輸出簡體（逐字）」可將 CSV 內的繁體中文轉為簡體。只套用一字對一字的 OpenCC 字表，可辨識的 SeString 分支只轉換顯示文字，指令參數及未知指令原封保留。
 - 套用時會以 SHA-256 比對遊戲檔案。偵測到已套用或中斷的補丁時會詢問是否繼續。如果新舊補丁對應同一組原檔，確認後可以用現有備份還原，再套用新補丁。
 
 也可從終端機啟動相同視窗。
@@ -40,6 +41,16 @@ python -B -m ffxiv_patch build --source ../data/backup-20251219 --font-only --fo
 
 命令列產包及回讀簡體文本時，分別在 `build` 與 `validate` 加上 `--simplify`。
 
+### 調整保護範圍
+
+關閉 GUI 後可編輯 `ffxiv-settings.json`。首次儲存設定後會有以下欄位。
+
+- `protection_enabled` 記錄「保護表與欄位」的勾選狀態。
+- `protected_tables` 列出要保護的表名。子目錄中的表用完整相對路徑，例如 `quest/006/TstPln905_00659`。
+- `protected_columns` 以表名對應欄號陣列。欄號用 EXH 的編號，從 0 開始。想允許替換某欄，可從對應陣列移除該欄號。
+
+命令列的 `build` 和 `validate` 也使用預設保護。可加 `--settings ffxiv-settings.json` 沿用 GUI 的保護範圍與開關，或加 `--no-protection` 直接關閉。額外排除的表仍由 `--exclude-table` 指定。這項設定只用在 CSV 產包和驗證。
+
 ## 產生 Windows 發佈包
 
 在 Windows 建置環境安裝 PyInstaller，使用未套補丁的國際服安裝目錄執行下列指令。`--baseline-manifest` 可用既有補丁清單中的原版 SHA-256 核對來源。
@@ -49,7 +60,7 @@ python -m pip install PyInstaller==6.19.0
 python -B -m scripts.create_release --source D:/FFXIV-Global-Clean --csv-dir resource/rawexd --version p0.0.1 --output ../data/release-p0.0.1
 ```
 
-產出五個 ZIP。PYW 版使用已安裝的 Python。Portable EXE 版請整包解壓，保留執行檔旁的資源及執行環境。日文與英文直替包都搭載繁中 CSV 產出的文字補丁和高畫質字體。
+產出五個 ZIP。PYW 版使用已安裝的 Python。Portable EXE 版請整包解壓，保留執行檔旁的資源及執行環境。日文與英文直替包都包含由 `--csv-dir` 指定的文本和高畫質字體。
 
 使用直替包或原檔還原包前，請核對檔名的客戶端版本。關閉遊戲與啟動器後，將所選 ZIP 中的六個 `.win32.*` 遊戲檔放到國際服的 `game/sqpack/ffxiv`。直替包內的 `ffxiv-patch.json` 供桌面工具驗證套用使用。
 
@@ -72,9 +83,9 @@ EXH type 0 也可存放腳本指令。匯出、審校、定稿、驗證及產包
 
 `Completion` 的讀音欄 `GroupTitle`（欄位 4、位移 4）也排除。新 CSV 省略整欄，產包以目標 EXH 保護該欄，讓舊 CSV 帶有讀音時也能沿用目標客戶端的原值。
 
-繁中補丁保留目標客戶端的創角名字池、地區版製作人員名單與連結（`CharamakeName`、`CreditListText`、`CreditCast`、`WebURL`），並略過未收錄的測試任務 `quest/006/tstpln905_00659`。同時保留 `Aetheryte` 和 `ClassJob` 的識別欄，以及 `Completion` 的查表引用。匯出、審校、定稿、驗證和產包都使用這些範圍規則。
+文本補丁保留目標客戶端的創角名字池、地區版製作人員名單與連結（`CharamakeName`、`CreditListText`、`CreditCast`、`WebURL`），並略過未收錄的測試任務 `quest/006/tstpln905_00659`。同時保留 `Aetheryte` 和 `ClassJob` 的識別欄，以及 `Completion` 的查表引用。匯出、審校、定稿、驗證和產包都使用這些範圍規則。
 
-`CustomTalk.MainOption` 只翻譯目標客戶端原本有文字的選項。用 `--target` 核對日文及英文槽原值，產包時保護所選槽的空格。7.4 定稿已補入 93 格，其中 90 格改變遊戲文字，原本空白的 168 格仍留空。`Fate` 的簡中來源若與目標日文逐位元組相同且無歷史定稿，就沿用目標原文。
+`CustomTalk.MainOption` 依一般文字欄位處理。有填值的 CSV 格子會套用到選定語言槽，包括原本留空的格子。`Fate` 的簡中來源若與目標日文逐位元組相同且無歷史定稿，就沿用目標原文。
 
 ## 簡中到繁中的審校流程
 
@@ -95,12 +106,11 @@ python -B -m ffxiv_patch build --source D:/FFXIV-Global --language ja --csv-dir 
 
 已有匯出的簡中 CSV 時，用 `--new-simplified` 取代 `--source`。工具保留新版簡中於 `source/`，用 `resource/nlpcn` 的字表、詞表提出繁中候選，並把差異依表放在 `review/`。同一欄位的簡中原文與欄位識別都相同時，直接沿用舊繁中定稿。缺少舊簡中快照時，有差異的舊繁中值會留給人工判斷。SeString 的 IF、SWITCH 和 IFEQ 在解析通過後會轉換可見文字分支，保留比較條件及參數，並重算封包長度。無法辨認的指令保持原樣，含指令碼的審校項目會標記。
 
-匯出、候選比對、定稿、驗證和產包共用 `ffxiv_patch/excel.py` 的 `PROTECTED_COLUMNS`，依表名與 EXH 欄位編號排除整欄。若舊 CSV 仍帶有這些欄位，產包依 CSV 欄位編號及目標 EXH 位移過濾，讓目標資料保留原位元組。
+匯出、候選比對和定稿依預設規則省略指定欄位。套用 CSV 的工具預設使用同樣的保護。若舊 CSV 仍帶有受保護欄位，產包會根據 CSV 欄號及目標 EXH 位移過濾，保留目標資料的原位元組。自備 CSV 可透過「保護表與欄位」調整套用範圍。
 
 - `Quest` 和 `CustomTalk` 保留腳本指令參數。
 - `Completion` 和 `KtgTypeWordTextData` 保留讀音等欄位，顯示文字可翻譯。
 - `Aetheryte` 和 `ClassJob` 保留已確認的語言專用欄位。
-- `CustomTalk.MainOption` 依國際服原值逐格處理。有文字的欄位可翻譯，空位保留。
 
 提供 `--target` 時，使用未套補丁的國際服日文槽和 [Addon 標題配對表](../resource/addon-title-pairs.json) 核對兩個 row ID 的原文。核對通過後，主標題在 CSV 留空，繁中寫入副標題。日文槽會保留原本的英文主標題，英文槽會保留自己的主標題。原文未變時可把原本的單一中文定稿搬到副標題。核對失敗的配對列入 `review/Addon.json`，候選欄留空。舊版中整組都還沒有文字的配對會略過。
 
@@ -121,7 +131,7 @@ python -B -m ffxiv_patch finalize-translation --review-run ../data/next-review -
 ```
 
 - 保留原文用無引號的空欄表示。Java 的 CSV 路徑收到空欄的 `null` 時，會寫回該語言槽的原字串。有值的 CSV 欄位仍加引號，以保留首尾空白、換行和逗號。
-- 單槽定稿會清掉與所選槽原值完全相同的內容，也會把該槽中應保留的空選單留白。例如 `CustomTalk` 中的 167 格 `Small Talk` 只出現在英文定稿。
+- 單槽定稿會清掉與所選槽原值完全相同的內容。
 
 ### 例外處理一覽
 
@@ -129,7 +139,6 @@ python -B -m ffxiv_patch finalize-translation --review-run ../data/next-review -
 | --- | --- |
 | 整表保留 | `CharamakeName`、`CreditListText`、`CreditCast`、`WebURL`、`quest/006/TstPln905_00659` 保留目標資料。 |
 | 整欄排除 | `Quest` 的 EXH 欄 50–99、`CustomTalk` 的 3–32、`Completion` 的 2 和 4、`KtgTypeWordTextData` 的 1、`Aetheryte` 的 17、`ClassJob` 的 30。欄號從 0 開始。 |
-| 國際服空選單 | `CustomTalk` 第 64 欄在日文或英文任一槽有值時可收進共用 CSV。產包只替換所選槽中已有文字的格子，例如 167 格僅英文槽有的 `Small Talk`。 |
 | 執行時佔位 | 整格為 `_rsv_…` 時，簡中匯出保留原值，補丁 CSV 留空。 |
 | 國服已帶日文 | `Fate` 中尚無舊定稿、又與國際服日文槽逐位元組相同的來源留空。定稿的雙槽清理也會處理其他表的已知原文。 |
 | 低優先與國服專屬 | `●` 開頭先標記低優先。能確認目標是同類標記或空值時可留空；國服有值而國際服空白或實體不一致時，依審校保留目標。 |

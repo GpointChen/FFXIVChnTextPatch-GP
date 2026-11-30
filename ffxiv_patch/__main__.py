@@ -11,10 +11,11 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .build import build
-from .excel import CsvSheet, Sheet, check_payloads, encode_cell, exd_rows, is_protected_column, preserve_empty_offsets
+from .excel import CsvSheet, Sheet, check_payloads, encode_cell, exd_rows
 from .export import export_csv
 from .install import apply_patch, game_data, restore_patch, write_json
-from .selection import LANGUAGES, csv_paths, select_tables, table_name
+from .selection import DEFAULT_PROTECTION, LANGUAGES, NO_PROTECTION, csv_paths, select_tables, table_name
+from .settings import read_settings
 from .simplified import Simplified
 from .sqpack import ExdPack, FormatError, MissingPackEntry
 from .translation import finalize, prepare
@@ -35,7 +36,7 @@ class Report:
             self.examples[category].append(detail)
 
 
-def validate_sheet(source, reference, csv_path, table, language, report, *, convert=None):
+def validate_sheet(source, reference, csv_path, table, language, report, *, convert=None, protection=DEFAULT_PROTECTION):
     translations = CsvSheet.read(csv_path)
     for duplicate in translations.duplicate_keys:
         report.record("duplicate_csv_keys", f"{table}: {duplicate}")
@@ -55,12 +56,11 @@ def validate_sheet(source, reference, csv_path, table, language, report, *, conv
         report.record("unavailable_language", table)
         return
 
-    translations.exclude_protected_columns(table, sheet)
+    translations.exclude_protected_columns(table, sheet, protection=protection)
     target_offsets = tuple(
-        offset for index, offset in sheet.string_columns if not is_protected_column(table, index)
+        offset for index, offset in sheet.string_columns if not protection.blocks_column(table, index)
     )
     offsets = tuple(offset for offset in target_offsets if offset in translations.string_columns)
-    protected_empty = preserve_empty_offsets(table, sheet)
     csv_only = sorted(translations.string_columns.keys() - set(target_offsets))
     game_only = sorted(set(target_offsets) - translations.string_columns.keys())
     if csv_only or game_only:
@@ -94,8 +94,6 @@ def validate_sheet(source, reference, csv_path, table, language, report, *, conv
                 actual = next(actuals, None)
                 location = f"{table} row {key} offset {offset}"
                 value = translations.cell(key, offset)
-                if not original and offset in protected_empty:
-                    value = ""
                 if value == "":
                     report.counts["original_cells_retained"] += 1
                     if actual is not None and actual != original:
@@ -138,7 +136,7 @@ def validate_sheet(source, reference, csv_path, table, language, report, *, conv
     report.counts["sheets_validated"] += 1
 
 
-def validate(args, tables, paths, *, report_path=None):
+def validate(args, tables, paths, *, report_path=None, protection=DEFAULT_PROTECTION):
     report = Report(args.examples)
     convert = Simplified() if getattr(args, "simplify", False) else None
     reference_exclusions = {table_name(table) for table in args.exclude_reference_table}
@@ -156,7 +154,8 @@ def validate(args, tables, paths, *, report_path=None):
                 report.record("reference_exclusions", table)
                 sheet_reference = None
             try:
-                validate_sheet(source, sheet_reference, csv_path, table, args.language, report, convert=convert)
+                validate_sheet(source, sheet_reference, csv_path, table, args.language, report,
+                               convert=convert, protection=protection)
             except UnicodeDecodeError as error:
                 report.record("invalid_csv_encoding", f"{table}: {error}")
             except ERRORS as error:
@@ -263,6 +262,8 @@ def main():
     for subcommand in (command, builder):
         subcommand.add_argument("--csv-dir", type=Path, default=Path("resource/rawexd"))
         subcommand.add_argument("--exclude-table", action="append", default=[], help="skip a table or directory prefix; repeat as needed")
+        subcommand.add_argument("--settings", type=Path, help="use the protection settings from this desktop settings file")
+        subcommand.add_argument("--no-protection", action="store_true", help="apply CSVs without the protected table and column filters")
     installer = commands.add_parser("apply", help="verify and apply a package, preserving a backup")
     installer.add_argument("--package", type=Path, required=True)
     restorer = commands.add_parser("restore", help="restore a verified backup")
@@ -348,11 +349,16 @@ def main():
         if not font_only and args.language is None:
             parser.error("--language is required when building a text patch")
         paths = {} if font_only else csv_paths(args.csv_dir)
-        tables = select_tables(paths, args.table, args.exclude_table)
+        protection = DEFAULT_PROTECTION
+        if args.no_protection:
+            protection = NO_PROTECTION
+        elif args.settings is not None and not font_only:
+            protection = read_settings(args.settings).patch_protection()
+        tables = select_tables(paths, args.table, args.exclude_table, protection=protection)
         if args.command == "validate":
             if args.examples < 0:
                 parser.error("--examples must be nonnegative")
-            return validate(args, tables, paths)
+            return validate(args, tables, paths, protection=protection)
         if not font_only and (missing := set(tables) - paths.keys()):
             raise FormatError(f"missing CSVs: {', '.join(sorted(missing))}")
         pages, replacements, fonts = build(
@@ -367,6 +373,7 @@ def main():
             text=not font_only,
             simplify=args.simplify,
             notify=notify,
+            protection=protection,
         )
         print(
             f"{pages:,} pages, {replacements:,} replacement cells and {fonts:,} font files "

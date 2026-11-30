@@ -10,7 +10,7 @@ from ffxiv_patch.addon_titles import AddonTitle
 from ffxiv_patch.embedded_text import translate_conditionals
 from ffxiv_patch.excel import (
     CsvSheet, Sheet, build_exd, encode_cell, encode_packed_uint, exd_rows, export_cell,
-    packed_uint, preserve_empty_offsets, translated_page,
+    packed_uint, translated_page,
 )
 from ffxiv_patch.install import MANIFEST, PatchCancelled, apply_patch, file_hash, restore_patch
 from ffxiv_patch.review_overrides import ReviewedDecision, source_digest
@@ -85,7 +85,7 @@ class CsvTests(unittest.TestCase):
             self.assertEqual(tuple(target.strings(row, target.string_offsets)), (b"lookup", b"translated", b"reading"))
             self.assertEqual(replacements, 1)
 
-    def test_customtalk_keeps_empty_target_options(self):
+    def test_customtalk_applies_csv_to_empty_target_options(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "CustomTalk.csv"
             path.write_text(
@@ -94,14 +94,14 @@ class CsvTests(unittest.TestCase):
             target = Sheet(4, 1, ((64, 0),), (0,), (), ())
             original = build_exd({1: b"\x00" * 5, 2: b"\x00" * 4 + b"old\0"})
             patched, replacements = translated_page(
-                original, target, CsvSheet.read(path), preserve_empty_offsets("customtalk", target),
+                original, target, CsvSheet.read(path),
             )
             rows = dict(exd_rows(patched))
-            self.assertEqual(next(target.strings(rows[1], (0,))), b"")
+            self.assertEqual(next(target.strings(rows[1], (0,))).decode(), "新增")
             self.assertEqual(next(target.strings(rows[2], (0,))).decode(), "翻譯")
-            self.assertEqual(replacements, 1)
+            self.assertEqual(replacements, 2)
 
-    def test_customtalk_candidate_keeps_an_option_present_only_in_english(self):
+    def test_customtalk_keeps_candidates_when_target_options_are_empty(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source"
@@ -112,17 +112,19 @@ class CsvTests(unittest.TestCase):
                 encoding="utf-8",
             )
             run = root / "run"
-            with patch("ffxiv_patch.translation.target_strings", side_effect=[{}, {(1, 0): b"Small Talk"}]):
+            with patch("ffxiv_patch.translation.target_strings") as target_strings:
                 prepare(source, run, Path("resource/nlpcn"), target=root / "game")
+                target_strings.assert_not_called()
             sheet = CsvSheet.read(run / "candidate" / filename)
             self.assertEqual(sheet.cell(1, 0), "進行談話")
-            self.assertEqual(sheet.cell(2, 0), "")
+            self.assertEqual(sheet.cell(2, 0), "進行談話")
 
             report_file = run / "review" / "CustomTalk.json"
             report = json.loads(report_file.read_text(encoding="utf-8"))
-            report["cells"][0]["decision"] = "candidate"
+            for cell in report["cells"]:
+                cell["decision"] = "candidate"
             report_file.write_text(json.dumps(report), encoding="utf-8")
-            for language, expected in (("ja", ""), ("en", "進行談話")):
+            for language in ("ja", "en"):
                 with patch("ffxiv_patch.translation.game_data", return_value=(root, None)), \
                      patch("ffxiv_patch.translation.ExdPack"), \
                      patch("ffxiv_patch.translation.pack_strings", side_effect=lambda *args: (
@@ -130,9 +132,9 @@ class CsvTests(unittest.TestCase):
                      )):
                     finalize(run, root / language, target=root / "game", language=language)
                 output = root / language / filename
-                self.assertEqual(CsvSheet.read(output).cell(1, 0), expected)
-                record = output.read_text(encoding="utf-8-sig").splitlines()[4]
-                self.assertEqual(record, '1,' if language == "ja" else '1,"進行談話"')
+                sheet = CsvSheet.read(output)
+                self.assertEqual(sheet.cell(1, 0), "進行談話")
+                self.assertEqual(sheet.cell(2, 0), "進行談話")
 
     def test_ktg_translation_excludes_reading_from_review_and_exd(self):
         with TemporaryDirectory() as directory:
@@ -193,8 +195,35 @@ class CsvTests(unittest.TestCase):
             self.assertEqual(settings.exclusions, ("quest", "addon"))
             self.assertFalse(settings.text)
             self.assertTrue(settings.font)
+            self.assertIn("charamakename", settings.patch_protection().tables)
+            self.assertTrue(settings.patch_protection().blocks_column("completion", 4))
             save_settings(native, settings)
             self.assertEqual(load_settings(native, legacy).language, "en")
+
+    def test_patch_protection_settings_override_the_scope_and_keep_manual_exclusions(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "settings.json"
+            config = {
+                "protected_tables": ["EXD/Addon"],
+                "protected_columns": {"EXD/Completion.csv": [4]},
+                "exclusions": ["weburl"],
+            }
+            path.write_text(json.dumps(config), encoding="utf-8")
+            settings = load_settings(path, root / "global.properties")
+            protection = settings.patch_protection()
+            tables = ["addon", "charamakename", "weburl"]
+            self.assertEqual(select_tables(tables, excluded=settings.exclusions, protection=protection), ["charamakename"])
+            self.assertTrue(protection.blocks_column("completion", 4))
+            self.assertFalse(protection.blocks_column("completion", 2))
+            config["protection_enabled"] = False
+            path.write_text(json.dumps(config), encoding="utf-8")
+            settings = load_settings(path, root / "global.properties")
+            protection = settings.patch_protection()
+            self.assertEqual(select_tables(tables, excluded=settings.exclusions, protection=protection), ["addon", "charamakename"])
+            self.assertFalse(protection.blocks_column("completion", 4))
+            save_settings(path, settings)
+            self.assertEqual(load_settings(path, root / "global.properties").protected_columns, config["protected_columns"])
 
 
 class ArchiveTests(unittest.TestCase):

@@ -126,8 +126,12 @@ def create_release(installation, csv_directory, output, release_version, *, base
             )
             if set(read_manifest(package / MANIFEST)["files"]) != set(GAME_FILES):
                 raise FormatError(f"{language}: expected six game files")
+            archive_comment = (
+                f"{comment} CSV text and fonts for the {language} game language slot. "
+                f"Copy the six game files to {GAME_PATH}."
+            )
             write_zip(delivery / f"{prefix}-{version}-replace-{language}.zip", package,
-                      (*GAME_FILES, MANIFEST), f"{comment} Traditional Chinese via {language}. Copy the six game files to {GAME_PATH}.")
+                      (*GAME_FILES, MANIFEST), archive_comment)
             print(f"{language}: {pages:,} EXD pages, {cells:,} text replacements, {fonts} fonts.", flush=True)
 
         with ThreadPoolExecutor(max_workers=2) as workers:

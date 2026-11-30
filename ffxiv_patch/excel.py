@@ -8,6 +8,7 @@ import re
 import struct
 
 from .sqpack import FormatError
+from .selection import DEFAULT_PROTECTION
 
 
 @dataclass(frozen=True)
@@ -170,15 +171,15 @@ class CsvSheet:
     def column_key(self, offset: int) -> str:
         return self.headers[0][self.string_columns[offset]]
 
-    def exclude_protected_columns(self, table: str, target: Sheet | None = None):
-        if table.lower() not in PROTECTED_COLUMNS:
+    def exclude_protected_columns(self, table: str, target: Sheet | None = None, *, protection=DEFAULT_PROTECTION):
+        if table.lower() not in protection.columns:
             return
         blocked_offsets = {
-            offset for index, offset in target.string_columns if is_protected_column(table, index)
+            offset for index, offset in target.string_columns if protection.blocks_column(table, index)
         } if target else set()
         self.string_columns = {
             offset: position for offset, position in self.string_columns.items()
-            if offset not in blocked_offsets and not is_protected_column(table, self.column_key(offset))
+            if offset not in blocked_offsets and not protection.blocks_column(table, self.column_key(offset))
         }
 
 
@@ -289,7 +290,7 @@ def export_cell(data: bytes) -> str:
     return "".join(chunks)
 
 
-def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_empty=(), *, convert=None) -> tuple[bytes, int]:
+def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, *, convert=None) -> tuple[bytes, int]:
     rows = {}
     replacements = 0
     for key, row in exd_rows(data):
@@ -298,7 +299,7 @@ def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_emp
         for offset, original in zip(sheet.string_offsets, sheet.strings(row, sheet.string_offsets)):
             location = csv_sheet.cell(key, offset)
             translation = original
-            if location and (original or offset not in preserve_empty):
+            if location:
                 try:
                     translation = encode_cell(location)
                     check_payloads(translation)
@@ -316,23 +317,5 @@ def translated_page(data: bytes, sheet: Sheet, csv_sheet: CsvSheet, preserve_emp
     return build_exd(rows), replacements
 
 
-# Preserve script instruction names and language-specific reading fields.
-# Use EXH column ordinals to identify these fields across byte-offset changes.
-PROTECTED_COLUMNS = {
-    "quest": frozenset(map(str, range(50, 100))),
-    "customtalk": frozenset(map(str, range(3, 33))),
-    "completion": frozenset({"2", "4"}),
-    "ktgtypewordtextdata": frozenset({"1"}),
-    "aetheryte": frozenset({"17"}),
-    "classjob": frozenset({"30"}),
-}
-
-
 def is_protected_column(table: str, index: int | str) -> bool:
-    return str(index).strip() in PROTECTED_COLUMNS.get(table.lower(), ())
-
-
-def preserve_empty_offsets(table: str, sheet: Sheet) -> tuple[int, ...]:
-    if table.lower() == "customtalk":
-        return tuple(offset for index, offset in sheet.string_columns if index == 64)
-    return ()
+    return DEFAULT_PROTECTION.blocks_column(table, index)

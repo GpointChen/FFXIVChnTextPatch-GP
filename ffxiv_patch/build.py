@@ -7,9 +7,9 @@ from shutil import copyfile
 import struct
 from tempfile import TemporaryDirectory
 
-from .excel import CsvSheet, Sheet, preserve_empty_offsets, translated_page
+from .excel import CsvSheet, Sheet, translated_page
 from .install import archive_hashes, write_manifest
-from .selection import TARGET_ONLY_TABLES
+from .selection import DEFAULT_PROTECTION
 from .simplified import Simplified
 from .sqpack import ExdPack, FormatError, MissingPackEntry, standard_entry, texture_entry
 
@@ -17,7 +17,7 @@ from .sqpack import ExdPack, FormatError, MissingPackEntry, standard_entry, text
 def build(
     source: Path, output: Path, tables, language: str, language_id: int, selected: bool,
     *, font_dir: Path | None = None, target_version: str | None = None, text: bool = True,
-    notify=print, simplify: bool = False,
+    notify=print, simplify: bool = False, protection=DEFAULT_PROTECTION,
 ):
     source = source.resolve()
     output = output.resolve()
@@ -36,7 +36,8 @@ def build(
         stage.mkdir()
         font_count = stage_fonts(source, stage, font_dir, notify) if font_dir else 0
         pages, replacements = (
-            stage_text(source, stage, tables, language, language_id, selected, notify, convert=convert)
+            stage_text(source, stage, tables, language, language_id, selected, notify,
+                       convert=convert, protection=protection)
             if text else (0, 0)
         )
         write_manifest(source, stage, target_version, baseline)
@@ -44,7 +45,7 @@ def build(
     return pages, replacements, font_count
 
 
-def stage_text(source, stage, tables, language, language_id, selected, notify, *, convert=None):
+def stage_text(source, stage, tables, language, language_id, selected, notify, *, convert=None, protection=DEFAULT_PROTECTION):
     expected_pages = {}
     replacements = 0
     for file in source.glob("0a0000.win32.dat[0-7]"):
@@ -55,7 +56,7 @@ def stage_text(source, stage, tables, language, language_id, selected, notify, *
         dat.seek(0, 2)
         if dat.tell() % 128:
             raise FormatError("source dat0 is not aligned to 128 bytes")
-        tables = [(table, path) for table, path in tables if table.lower() not in TARGET_ONLY_TABLES]
+        tables = [(table, path) for table, path in tables if table.lower() not in protection.tables]
         for current, (table, csv_path) in enumerate(tables, 1):
             notify(f"Text {current}/{len(tables)}: {table}")
             try:
@@ -80,8 +81,7 @@ def stage_text(source, stage, tables, language, language_id, selected, notify, *
                     raise FormatError(f"{table}: subrows are unsupported")
                 notify(f"Skipping CSV with subrows: {table}")
                 continue
-            translations.exclude_protected_columns(table, sheet)
-            protected_empty = preserve_empty_offsets(table, sheet)
+            translations.exclude_protected_columns(table, sheet, protection=protection)
             try:
                 if not translations.string_columns.keys() & set(sheet.string_offsets):
                     if selected:
@@ -97,7 +97,7 @@ def stage_text(source, stage, tables, language, language_id, selected, notify, *
                             raise
                         notify(f"Skipping missing EXD page {path}")
                         continue
-                    translated, count = translated_page(raw_page, sheet, translations, protected_empty, convert=convert)
+                    translated, count = translated_page(raw_page, sheet, translations, convert=convert)
                     locator = dat.tell() // 8
                     if locator > 0xFFFFFFFF:
                         raise FormatError("appended data cannot be addressed by the index")

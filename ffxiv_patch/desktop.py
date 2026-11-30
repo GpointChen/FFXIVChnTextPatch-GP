@@ -1,6 +1,7 @@
 """Single-window desktop tool for CSV and prebuilt SqPack packages."""
 
 import logging
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from queue import Empty, Queue
@@ -16,9 +17,11 @@ from .install import (
     read_manifest, restore_patch, verify_files,
 )
 from .selection import LANGUAGES, csv_paths, select_tables
-from .settings import Settings, load_settings, save_settings
+from .settings import load_settings, save_settings
 from .sqpack import FormatError
 
+
+APP_TITLE = "FFXIV PatchTool"
 
 LANGUAGE_LABELS = {
     "ja": "日文 · JA", "en": "英文 · EN", "de": "德文 · DE", "fr": "法文 · FR",
@@ -67,7 +70,8 @@ def run_operation(config, command, notify, output=None, *, confirm_reapply=None)
         source = backup
 
     paths = csv_paths(Path(config.csv_dir)) if config.text else {}
-    tables = select_tables(paths, excluded=config.exclusions)
+    protection = config.patch_protection()
+    tables = select_tables(paths, excluded=config.exclusions, protection=protection)
     if config.text and not tables:
         raise FormatError("目前沒有可產包的 CSV 表。")
 
@@ -75,7 +79,8 @@ def run_operation(config, command, notify, output=None, *, confirm_reapply=None)
         return build(source, destination, ((name, paths[name]) for name in tables),
                      config.language, LANGUAGES[config.language], False,
                      font_dir=Path(config.font_dir) if config.font else None,
-                     target_version=version, text=config.text, notify=notify, simplify=config.simplify)
+                     target_version=version, text=config.text, notify=notify, simplify=config.simplify,
+                     protection=protection)
 
     if command == "build":
         pages, cells, fonts = assemble(output)
@@ -92,7 +97,7 @@ def run_operation(config, command, notify, output=None, *, confirm_reapply=None)
 def launch(settings_path, java_path):
     settings_path, java_path = Path(settings_path), Path(java_path)
     root = tk.Tk()
-    root.title("FFXIV 繁體中文補丁")
+    root.title(APP_TITLE)
     root.configure(background=BACKGROUND)
     root.geometry("850x655")
     root.minsize(680, 600)
@@ -101,7 +106,7 @@ def launch(settings_path, java_path):
         logger = logging.getLogger(__name__)
         handler = logging.FileHandler(settings_path.with_name("debug.log"), encoding="utf-8")
     except (OSError, ValueError) as error:
-        messagebox.showerror("FFXIV 繁體中文補丁", str(error), parent=root)
+        messagebox.showerror(APP_TITLE, str(error), parent=root)
         root.destroy()
         return 1
     logger.setLevel(logging.INFO)
@@ -126,7 +131,7 @@ def launch(settings_path, java_path):
 
     header = tk.Frame(root, background=INK, padx=23, pady=12)
     header.pack(fill="x")
-    tk.Label(header, text="FFXIV 繁體中文補丁", background=INK, foreground="white",
+    tk.Label(header, text=APP_TITLE, background=INK, foreground="white",
              font=("Microsoft JhengHei UI", 19, "bold")).pack(anchor="w")
 
     body = ttk.Frame(root, padding=(18, 12), style="Body.TFrame")
@@ -140,6 +145,7 @@ def launch(settings_path, java_path):
     text = tk.BooleanVar(root, settings.text)
     font = tk.BooleanVar(root, settings.font)
     simplify = tk.BooleanVar(root, settings.simplify)
+    protection_enabled = tk.BooleanVar(root, settings.protection_enabled)
     excludes = tk.StringVar(root, "|".join(settings.exclusions))
     status = tk.StringVar(root, "就緒")
     queue = Queue()
@@ -148,8 +154,9 @@ def launch(settings_path, java_path):
 
     def snapshot():
         values = {key: variable.get().strip() for key, variable in fields.items()}
-        return Settings(**values, language=LANGUAGE_CODES[language.get()], input_mode=mode.get(),
+        return replace(settings, **values, language=LANGUAGE_CODES[language.get()], input_mode=mode.get(),
                         text=text.get(), font=font.get(), simplify=simplify.get(),
+                        protection_enabled=protection_enabled.get(),
                         exclusions=tuple(item.strip() for item in excludes.get().split("|") if item.strip()))
 
     def save():
@@ -216,7 +223,7 @@ def launch(settings_path, java_path):
     check_simplify = ttk.Checkbutton(options, text="輸出簡體（逐字）", variable=simplify)
     check_simplify.pack(side="left", padx=(6, 0))
     controls.extend((combo, check_text, check_font, check_simplify))
-    csv_controls = path_row(csv_panel, 1, "繁中 CSV", "csv_dir")
+    csv_controls = path_row(csv_panel, 1, "CSV 目錄", "csv_dir")
     font_controls = path_row(csv_panel, 2, "字體目錄", "font_dir")
     path_row(package_panel, 0, "補丁目錄", "package")
     ttk.Label(package_panel, text="請選擇含 ffxiv-patch.json 的補丁資料夾。",
@@ -277,7 +284,11 @@ def launch(settings_path, java_path):
     exclude_entry.grid(row=3, column=1, sticky="ew", padx=(0, 7), pady=2)
     exclude_button = ttk.Button(csv_panel, text="選擇…", command=choose_exclusions)
     exclude_button.grid(row=3, column=2, sticky="e")
-    controls.extend((exclude_entry, exclude_button))
+    check_protection = ttk.Checkbutton(
+        csv_panel, text="保護表與欄位", variable=protection_enabled,
+    )
+    check_protection.grid(row=4, column=1, sticky="w", pady=(3, 0))
+    controls.extend((exclude_entry, exclude_button, check_protection))
 
     actions = ttk.Frame(body, style="Body.TFrame")
     actions.pack(fill="x", pady=(0, 9))
@@ -298,7 +309,7 @@ def launch(settings_path, java_path):
     def refresh(*_args):
         for control in controls:
             control.state(["disabled" if active else "!disabled"])
-        for control in (*csv_controls, exclude_entry, exclude_button, combo, check_simplify):
+        for control in (*csv_controls, exclude_entry, exclude_button, combo, check_simplify, check_protection):
             if not text.get():
                 control.state(["disabled"])
         for control in font_controls:
@@ -394,7 +405,7 @@ def launch(settings_path, java_path):
                     progress.configure(mode="determinate", maximum=100, value=100 if kind == "done" else 0)
                     status.set("操作失敗" if kind == "error" else message)
                     if kind == "error":
-                        messagebox.showerror("FFXIV 繁體中文補丁", message, parent=root)
+                        messagebox.showerror(APP_TITLE, message, parent=root)
         except Empty:
             pass
         if float(log.index("end")) > 2000:

@@ -1,12 +1,12 @@
 """Persistent desktop settings and import of the Java CSV configuration."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from .selection import LANGUAGES, table_name
+from .selection import DEFAULT_PROTECTION, LANGUAGES, NO_PROTECTION, Protection, table_name
 from .sqpack import FormatError
 
 
@@ -23,6 +23,19 @@ class Settings:
     package: str = ""
     input_mode: str = "csv"
     simplify: bool = False
+    protection_enabled: bool = True
+    protected_tables: list[str] = field(default_factory=lambda: sorted(DEFAULT_PROTECTION.tables))
+    protected_columns: dict[str, list[int]] = field(default_factory=lambda: {
+        name: sorted(map(int, columns)) for name, columns in DEFAULT_PROTECTION.columns.items()
+    })
+
+    def patch_protection(self):
+        if not self.protection_enabled:
+            return NO_PROTECTION
+        return Protection(
+            frozenset(map(table_name, self.protected_tables)),
+            {table_name(name): frozenset(map(str, columns)) for name, columns in self.protected_columns.items()},
+        )
 
 
 def java_settings(path: Path) -> Settings:
@@ -60,6 +73,10 @@ def java_settings(path: Path) -> Settings:
 def load_settings(path: Path, java_path: Path):
     if not path.exists():
         return java_settings(java_path)
+    return read_settings(path)
+
+
+def read_settings(path: Path):
     value = json.loads(path.read_text(encoding="utf-8"))
     try:
         data = Settings(**value)
@@ -70,6 +87,14 @@ def load_settings(path: Path, java_path: Path):
             or not isinstance(data.text, bool)
             or not isinstance(data.font, bool)
             or not isinstance(data.simplify, bool)
+            or not isinstance(data.protection_enabled, bool)
+            or not isinstance(data.protected_tables, list)
+            or any(not isinstance(name, str) or not table_name(name) for name in data.protected_tables)
+            or not isinstance(data.protected_columns, dict)
+            or len({table_name(name) for name in data.protected_columns}) != len(data.protected_columns)
+            or any(not table_name(name) or not isinstance(columns, list)
+                   or any(type(column) is not int or column < 0 for column in columns)
+                   for name, columns in data.protected_columns.items())
             or not isinstance(data.exclusions, (list, tuple))
             or any(not isinstance(item, str) for item in data.exclusions)
         ):

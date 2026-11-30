@@ -1,5 +1,5 @@
 # FFXIV Translation Patch Tool
-FFXIV的中文漢化器。更多資訊可參考[Wiki頁面](https://github.com/GpointChen/FFXIVChnTextPatch-GP/wiki)。
+FFXIV 文本與字體替換工具。可使用隨附的繁體中文資料，也可指定自備的 CSV。更多資訊可參考[Wiki頁面](https://github.com/GpointChen/FFXIVChnTextPatch-GP/wiki)。
 
 English description can be found in [Wiki pages](https://github.com/GpointChen/FFXIVChnTextPatch-GP/wiki).
 
@@ -7,7 +7,7 @@ English description can be found in [Wiki pages](https://github.com/GpointChen/F
 
 1. 安裝 Python 3.11 或更新版本，並保留 Windows 安裝程式的 Tcl/Tk 選項。
 2. 雙擊 [FFXIVPatchTool.pyw](FFXIVPatchTool.pyw)。
-3. 選擇遊戲安裝目錄、備份位置、語言槽和 CSV。隨附的 `resource/rawexd` 是目前可用的繁體中文CSV。
+3. 選擇遊戲安裝目錄、備份位置、語言槽和 CSV。可選用隨附的 `resource/rawexd` 或其他相容的 CSV 目錄。
 4. 關閉遊戲和啟動器，再按「備份並套用」。需要復原時選擇同一個備份目錄，按「還原原檔」。
 
 文字匯出、簡繁轉換、審校、驗證與命令列操作見 [Python 使用說明](docs/PYTHON.md)。
