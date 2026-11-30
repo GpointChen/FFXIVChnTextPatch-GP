@@ -1,8 +1,9 @@
-"""Create the five Windows release archives from approved CSVs and a clean client."""
+"""Create Windows release archives from approved CSVs and a clean client."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from importlib.util import find_spec
+from io import BytesIO
 from pathlib import Path
 import re
 from shutil import copyfile, copytree
@@ -19,6 +20,15 @@ from ffxiv_patch.sqpack import FormatError
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = "FFXIVPatchTool.pyw"
+JAVA_LAUNCHER = "FFXIVChnTextPatchGP.exe"
+JAVA_REVISION = "d8b80eb9823fe4f8e92b5ce05a83698d82b6aa00"
+JAVA_FILES = (
+    JAVA_LAUNCHER,
+    "LICENSE",
+    "conf/transtable.properties",
+    "resource/nlpcn/trad.txt",
+    "resource/nlpcn/traditional.txt",
+)
 ARCHIVES = ("000000", "0a0000")
 GAME_FILES = tuple(f"{archive}.win32.{suffix}" for archive in ARCHIVES for suffix in ("dat0", "index", "index2"))
 GAME_PATH = r"game\sqpack\ffxiv"
@@ -44,6 +54,37 @@ def copy_app_assets(destination, csv_directory):
         copyfile(file, target)
 
 
+def stage_java(destination, shared_resources):
+    template = subprocess.run(
+        ["git", "archive", "--format=zip", JAVA_REVISION, "--", *JAVA_FILES],
+        cwd=ROOT, capture_output=True,
+    )
+    if template.returncode:
+        detail = template.stderr.decode("utf-8", errors="replace").strip()
+        raise FormatError(f"cannot read Java template {JAVA_REVISION}; run git fetch origin java ({detail})")
+    destination.mkdir()
+    with ZipFile(BytesIO(template.stdout)) as archive:
+        for name in JAVA_FILES:
+            archive.extract(name, destination)
+    for name in ("font", "rawexd"):
+        copytree(shared_resources / name, destination / "resource" / name)
+    (destination / "conf/global.properties").write_text(
+        "GamePath=\nDLanguage=CHS\nSLanguage=EN\nReplaText=1\nFLanguage=CSV\n"
+        "ReplaFont=1\nSkipFiles=\nTransMode=0\n",
+        encoding="ascii",
+    )
+    (destination / "README.md").write_text(
+        "# FFXIV PatchTool（Java 版）\n\n"
+        "1. 安裝 Java 16.0.1 或更新版本，並將 ZIP 整包解壓。\n"
+        f"2. 在 Windows 開啟 `{JAVA_LAUNCHER}`，在「設置」選擇遊戲安裝根目錄。\n"
+        "3. 「檔案語言」選 CSV。「原始語言」選平常玩的日文或英文。\n"
+        "4. 關閉遊戲和啟動器，按「確定」再按「漢化」。重打補丁前先還原乾淨備份。\n\n"
+        "[使用說明](https://github.com/GpointChen/FFXIVChnTextPatch-GP/wiki/2.-%E4%BD%BF%E7%94%A8)"
+        f" · [Java 原始碼](https://github.com/GpointChen/FFXIVChnTextPatch-GP/tree/{JAVA_REVISION})\n",
+        encoding="utf-8",
+    )
+
+
 def write_zip(destination, directory, names, comment):
     with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=1) as archive:
         archive.comment = comment.encode("utf-8")
@@ -55,7 +96,7 @@ def zip_tree(destination, directory, comment):
     write_zip(destination, directory, (p.relative_to(directory) for p in sorted(directory.rglob("*")) if p.is_file()), comment)
 
 
-def create_release(installation, csv_directory, output, release_version, *, baseline_manifest=None):
+def create_release(installation, csv_directory, output, release_version, *, baseline_manifest=None, skip_restore=False):
     if sys.platform != "win32" or find_spec("PyInstaller") is None:
         raise FormatError("run on Windows with PyInstaller installed in the build environment")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", release_version):
@@ -96,6 +137,10 @@ def create_release(installation, csv_directory, output, release_version, *, base
             copyfile(module, package_source / module.name)
         zip_tree(delivery / f"{prefix}-pyw.zip", pyw, comment)
 
+        java = work / "java"
+        stage_java(java, pyw / "resource")
+        zip_tree(delivery / f"{prefix}-java.zip", java, f"{comment} Java runtime required.")
+
         dist = work / "dist"
         subprocess.run([
             sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
@@ -109,8 +154,9 @@ def create_release(installation, csv_directory, output, release_version, *, base
             copytree(pyw / name, portable / name)
         zip_tree(delivery / f"{prefix}-portable-exe.zip", portable, comment)
 
-        write_zip(delivery / f"{prefix}-{version}-restore-originals.zip", source, GAME_FILES,
-                  f"Original files for {version} only. Restore to {GAME_PATH}.")
+        if not skip_restore:
+            write_zip(delivery / f"{prefix}-{version}-restore-originals.zip", source, GAME_FILES,
+                      f"Original files for {version} only. Restore to {GAME_PATH}.")
 
         paths = csv_paths(pyw / "resource/rawexd")
         selected = select_tables(paths)
@@ -148,9 +194,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="new directory for the release ZIPs")
     parser.add_argument("--version", required=True, help="patch label, such as p0.0.1")
     parser.add_argument("--baseline-manifest", type=Path, help="verify the clean client against earlier recorded SHA-256 hashes")
+    parser.add_argument("--skip-restore", action="store_true", help="reuse an existing originals ZIP instead of creating one")
     args = parser.parse_args()
     try:
-        create_release(args.source, args.csv_dir, args.output, args.version, baseline_manifest=args.baseline_manifest)
+        create_release(
+            args.source, args.csv_dir, args.output, args.version,
+            baseline_manifest=args.baseline_manifest, skip_restore=args.skip_restore,
+        )
     except (FormatError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"Release ready: {args.output.resolve()}")

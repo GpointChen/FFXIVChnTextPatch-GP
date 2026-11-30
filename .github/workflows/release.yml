@@ -1,0 +1,139 @@
+name: Build release draft
+run-name: Build release draft ${{ inputs.release_version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Patch release tag
+        required: true
+      game_version:
+        description: Client version from game/ffxivgame.ver
+        required: true
+      baseline_release:
+        description: Tag with the originals ZIP (use this release tag if uploaded to its draft)
+        required: true
+      baseline_sha256:
+        description: Optional expected SHA-256 of the originals ZIP
+      release_notes:
+        description: Draft release notes (optional)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-draft-${{ inputs.release_version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RELEASE_VERSION: ${{ inputs.release_version }}
+      GAME_VERSION: ${{ inputs.game_version }}
+      BASELINE_RELEASE: ${{ inputs.baseline_release }}
+      BASELINE_SHA256: ${{ inputs.baseline_sha256 }}
+      RELEASE_NOTES: ${{ inputs.release_notes }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13.2'
+      - name: Install build tools and run tests
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $java = python -c "from scripts.create_release import JAVA_REVISION; print(JAVA_REVISION)"
+          git fetch --depth=1 origin $java
+          python -m pip install PyInstaller==6.19.0
+          python -B -m unittest discover -s tests
+      - name: Download and verify the originals ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($tag in @($env:RELEASE_VERSION, $env:BASELINE_RELEASE)) {
+            if ($tag -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z') { throw "Invalid release tag: $tag" }
+          }
+          if ($env:GAME_VERSION -notmatch '\A[0-9]{4}(?:\.[0-9]{2}){2}(?:\.[0-9]{4}){2}\z') {
+            throw "Invalid client version: $env:GAME_VERSION"
+          }
+          $pages = (gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/releases?per_page=100") |
+            ConvertFrom-Json -NoEnumerate
+          $releases = @(foreach ($page in $pages) { $page })
+          $baseline = $releases | Where-Object { $_.tag_name -ceq $env:BASELINE_RELEASE }
+          $target = $releases | Where-Object { $_.tag_name -ceq $env:RELEASE_VERSION }
+          if ($target -and !$target.draft) { throw 'The target release has already been published.' }
+          if (!$baseline -or ($baseline.draft -and $env:BASELINE_RELEASE -cne $env:RELEASE_VERSION)) {
+            throw 'Use a published originals ZIP or upload it to the target draft.'
+          }
+          $name = "FFXIVChnTextPatch-GP-$env:BASELINE_RELEASE-$env:GAME_VERSION-restore-originals.zip"
+          $asset = $baseline.assets | Where-Object { $_.name -ceq $name -and $_.state -eq 'uploaded' }
+          if (!$asset -or $asset.digest -notmatch '\Asha256:[a-f0-9]{64}\z') { throw "Missing asset or SHA-256: $name" }
+          if ($env:BASELINE_SHA256 -and "sha256:$env:BASELINE_SHA256" -ne $asset.digest) {
+            throw 'The originals ZIP digest differs from the supplied SHA-256.'
+          }
+          $zipPath = Join-Path $env:RUNNER_TEMP $name
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' }
+          $download = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/assets/$($asset.id)"
+          Invoke-WebRequest -Uri $download -Headers $headers -OutFile $zipPath
+          $sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash
+          if ("sha256:$sha256" -ne $asset.digest) { throw 'The downloaded originals ZIP failed SHA-256 verification.' }
+          $expected = @(python -c "from scripts.create_release import GAME_FILES; print(*GAME_FILES, sep=chr(10))")
+          $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $entries = @($zip.Entries | ForEach-Object FullName)
+            if ($entries.Count -ne $expected.Count -or (Compare-Object $expected $entries -CaseSensitive)) {
+              throw 'The ZIP must contain exactly the six originals at its root.'
+            }
+          } finally { $zip.Dispose() }
+          $root = Join-Path $env:RUNNER_TEMP 'clean-client'
+          $destination = Join-Path $root 'game/sqpack/ffxiv'
+          New-Item -ItemType Directory -Path $destination -Force | Out-Null
+          [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $destination)
+          Set-Content -LiteralPath (Join-Path $root 'game/ffxivgame.ver') -Value $env:GAME_VERSION -Encoding ascii
+          $notes = $env:RELEASE_NOTES
+          if (!$notes -and $target) { $notes = $target.body }
+          if (!$notes) { $notes = "適用於國際服客戶端 $env:GAME_VERSION。" }
+          if ($env:BASELINE_RELEASE -cne $env:RELEASE_VERSION -and !$notes.Contains($asset.browser_download_url)) {
+            $notes += "`n`n[下載原檔還原包（沿用 $env:BASELINE_RELEASE）]($($asset.browser_download_url))"
+          }
+          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'release-notes.md') -Value $notes -Encoding utf8
+      - name: Build the five ZIPs
+        run: |
+          python -B -m scripts.create_release --source "$env:RUNNER_TEMP/clean-client" `
+            --version $env:RELEASE_VERSION --output "$env:RUNNER_TEMP/release-zips" --skip-restore
+      - name: Upload to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $prefix = "FFXIVChnTextPatch-GP-$env:RELEASE_VERSION"
+          $directory = Join-Path $env:RUNNER_TEMP 'release-zips'
+          $names = @(
+            "$prefix-pyw.zip", "$prefix-portable-exe.zip", "$prefix-java.zip",
+            "$prefix-$env:GAME_VERSION-replace-ja.zip", "$prefix-$env:GAME_VERSION-replace-en.zip"
+          )
+          $files = @($names | ForEach-Object { (Get-Item -LiteralPath (Join-Path $directory $_)).FullName })
+          if (@(Get-ChildItem -LiteralPath $directory -File).Count -ne $files.Count) {
+            throw 'Unexpected release output.'
+          }
+          $pages = (gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/releases?per_page=100") |
+            ConvertFrom-Json -NoEnumerate
+          $draft = @(foreach ($page in $pages) { $page }) |
+            Where-Object { $_.tag_name -ceq $env:RELEASE_VERSION }
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          if ($draft) {
+            if (!$draft.draft) { throw 'The target release has already been published.' }
+            gh release edit $env:RELEASE_VERSION --draft --target $env:GITHUB_SHA --notes-file $notes
+            gh release upload $env:RELEASE_VERSION @files --clobber
+          } else {
+            gh release create $env:RELEASE_VERSION @files --draft --target $env:GITHUB_SHA `
+              --title "FFXIV PatchTool $env:RELEASE_VERSION" --notes-file $notes
+          }

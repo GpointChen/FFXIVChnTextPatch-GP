@@ -53,14 +53,27 @@ python -B -m ffxiv_patch build --source ../data/backup-20251219 --font-only --fo
 
 ## 產生 Windows 發佈包
 
-在 Windows 建置環境安裝 PyInstaller，使用未套補丁的國際服安裝目錄執行下列指令。`--baseline-manifest` 可用既有補丁清單中的原版 SHA-256 核對來源。
+在 Windows 的 Git 專案副本中安裝 PyInstaller，使用未套補丁的國際服安裝目錄執行下列指令。`--baseline-manifest` 可用既有補丁清單中的原版 SHA-256 核對來源。
 
 ```powershell
 python -m pip install PyInstaller==6.19.0
 python -B -m scripts.create_release --source D:/FFXIV-Global-Clean --csv-dir resource/rawexd --version p0.0.1 --output ../data/release-p0.0.1
 ```
 
-產出五個 ZIP。PYW 版使用已安裝的 Python。Portable EXE 版請整包解壓，保留執行檔旁的資源及執行環境。日文與英文直替包都包含由 `--csv-dir` 指定的文本和高畫質字體。
+產出六個 ZIP。
+
+- PYW 版使用已安裝的 Python。
+- Portable EXE 版請整包解壓，保留執行檔旁的資源及執行環境。
+- Java 版開啟 `FFXIVChnTextPatchGP.exe`，需要 Java 16.0.1 或以上。打包時使用固定 Java 提交的啟動器，與兩個 Python 包共用 `--csv-dir` 指定的 CSV 和字體。若是淺層複製且缺少 Java 提交，先執行 `git fetch origin java`。
+- 日文、英文直替包包含指定的文本和高畫質字體。原檔還原包包含同版客戶端的六個原始檔案。
+
+如果已有同一客戶端版本的原檔還原包，可以加上 `--skip-restore`，只重新打包另外五個 ZIP。
+
+### 從 GitHub 建立發布草稿
+
+在 Actions 選擇「Build release draft」，以 `main` 手動觸發。輸入補丁版本、`game/ffxivgame.ver` 的客戶端版本，以及已有原檔還原包的 Release tag。流程會核對原檔 ZIP 的雜湊，產出五個 ZIP 並附到新 Release 草稿。沿用舊 Release 原檔時，新草稿會連到原本的還原包。
+
+遊戲換版時，先把六個原始檔案壓成 ZIP，上傳到本次的 Release 草稿。ZIP 檔名用 `FFXIVChnTextPatch-GP-<補丁版本>-<客戶端版本>-restore-originals.zip`，檔案直接放在 ZIP 根目錄。觸發時將本次補丁版本同時填為 `baseline_release`。同一草稿會保留上傳的還原包。
 
 使用直替包或原檔還原包前，請核對檔名的客戶端版本。關閉遊戲與啟動器後，將所選 ZIP 中的六個 `.win32.*` 遊戲檔放到國際服的 `game/sqpack/ffxiv`。直替包內的 `ffxiv-patch.json` 供桌面工具驗證套用使用。
 
